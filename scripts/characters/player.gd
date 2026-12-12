@@ -67,7 +67,7 @@ func _start_walk(target: Vector2) -> void:
 	EventBus.player_move_started.emit(target)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not _moving or _waiting_for_nav:
 		return
 	if agent.is_navigation_finished():
@@ -75,7 +75,9 @@ func _physics_process(_delta: float) -> void:
 		return
 	var next := agent.get_next_path_position()
 	var dir := global_position.direction_to(next)
-	velocity = dir * walk_speed
+	# Never step past the next point (big steps on slow frames would bounce around it).
+	var speed := minf(walk_speed, global_position.distance_to(next) / maxf(delta, 0.0001))
+	velocity = dir * speed
 	rig.face_direction(dir)
 	rig.set_walking(true)
 	move_and_slide()

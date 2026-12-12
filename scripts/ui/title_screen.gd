@@ -245,12 +245,11 @@ func _hide_confirm() -> void:
 
 
 func _start_new_game() -> void:
-	GameState.new_game()
-	Screens.go_to(Screens.CREATOR)
+	Story.start_new_game()
 
 
 func _on_load_game() -> void:
 	if GameState.load_game():
-		Screens.go_to(Screens.GAME, {"loaded": true})
+		Story.resume()
 	else:
 		_load_button.disabled = true

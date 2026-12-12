@@ -7,6 +7,8 @@ extends Camera2D
 @export var bounds_sprite_path: NodePath   ## the map sprite; the camera stays inside it
 
 var _targets: Array[Node2D] = []
+## True while a cutscene drives the camera: it stops following.
+var cinematic := false
 
 
 func _ready() -> void:
@@ -34,7 +36,7 @@ func pop_target() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _targets.is_empty():
+	if _targets.is_empty() or cinematic:
 		return
 	var t := _targets.back() as Node2D
 	if is_instance_valid(t):

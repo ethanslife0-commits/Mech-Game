@@ -12,6 +12,7 @@ var interacted_with := ""
 
 func _ready() -> void:
 	GameState.saving_enabled = false
+	GameState.story_step = "ch1_s8"   # free play: no story scene takes over
 	level = load("res://scenes/main.tscn").instantiate()
 	add_child(level)
 	tap = level.get_node("Level/TapController")
@@ -22,13 +23,12 @@ func _ready() -> void:
 
 func _run() -> void:
 	# First tap comes right away, before navigation is ready (startup case).
-	await _step("tap trash -> walk there and pick it up", Vector2(1040, 400), Vector2(1040, 446), 20.0)
-	_check(interacted_with == "TrashPile", "trash was used")
-	_check(not is_instance_valid(level.get_node_or_null("Level/Actors/TrashPile")), "trash removed")
+	await _step("tap the lot -> walk there", Vector2(1040, 400), Vector2(1040, 400), 20.0)
+	_check(interacted_with == "", "junk can't be used outside the cleanup")
 	var map := player.agent.get_navigation_map()
 	var wall := Vector2(460, 645)   # the bottom of the wall between the two bays
 	_check(NavigationServer2D.map_get_closest_point(map, wall).distance_to(wall) > 20.0, "wall between bays is not walkable")
-	var street := Vector2(470, 1000)
+	var street := Vector2(470, 1040)
 	_check(NavigationServer2D.map_get_closest_point(map, street).distance_to(street) > 20.0, "street is not walkable")
 	await _step("tap office -> through the front door", Vector2(775, 470), Vector2(775, 470), 20.0)
 	# Office -> garage through the side door: the path crosses low, and the stub fades.
@@ -49,7 +49,13 @@ func _run() -> void:
 	if not door_ys.is_empty():
 		_check(door_ys.min() > 514 and door_ys.max() < 532, "crossed low in the doorway (y %d to %d)" % [door_ys.min(), door_ys.max()])
 	_check(stub_min[0] < 0.7, "doorway wall faded while crossing (lowest alpha %.2f)" % stub_min[0])
-	await _step("tap the street -> stop at the nearest walkable spot", Vector2(470, 1050), Vector2(470, 887), 20.0, 12.0)
+	await _step("tap the street -> stop on the sidewalk", Vector2(470, 1050), Vector2(470, 974), 20.0, 12.0)
+	# Bay 2 is boarded up: going from just inside it to just outside means walking around.
+	var route := NavigationServer2D.map_get_path(map, Vector2(578, 600), Vector2(578, 700), true)
+	var route_len := 0.0
+	for i in range(1, route.size()):
+		route_len += route[i - 1].distance_to(route[i])
+	_check(route_len > 250.0, "boarded-up Bay 2 is closed (path around is %d px)" % route_len)
 	# Walk from the lot into the garage through a bay: the front wall should fade while
 	# the player is in the doorway, the feet should stay inside the opening, and the wall
 	# should go solid again after.

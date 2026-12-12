@@ -13,22 +13,22 @@ Main systems first, smaller ones after. Each one only depends on systems above i
 | # | System | Status | Depends on |
 |---|---|---|---|
 | 1 | Movement and tapping (walk areas, tap to move, tap objects) | **Built** | none |
-| 2 | Game camera (follows the player, cutscenes can take control) | **Built** (follow only) | 1 |
+| 2 | Game camera (follows the player, cutscenes can take control) | **Built** | 1 |
 | 3 | Character look (layered sprites, 4 directions) | **Built** (generated cartoon art, 180+ parts) | none |
 | 4 | Input locks (who's allowed to take taps right now) | **Built** | none |
 | 5 | Game state and saving | **Built** (one autosaved slot) | none |
 | 6 | Clock (days, hours, night) | Next | 5 |
-| 7 | UI framework (HUD, phone, menus, dialogue box) | **Started** (theme, screens, title, menu, pause) | 4, 5 |
+| 7 | UI framework (HUD, phone, menus, dialogue box) | **Started** (theme, screens, menus, dialogue box, phone call) | 4, 5 |
 | 8 | Character creator (first start) | **Built** | 3, 5, 7 |
-| 9 | Objects with states (doors, sign, lights, trash) | | 1, 5 |
-| 10 | Dialogue and cutscenes | | 2, 4, 7 |
+| 9 | Objects with states (doors, sign, lights, trash) | **Started** (junk, drop-offs, workbench, wall spots, sign) | 1, 5 |
+| 10 | Dialogue and cutscenes | **Built** (Director) | 2, 4, 7 |
 | 11 | Money | | 5 |
-| 12 | Inventory (parts, tires, shelves) | | 5, 11 |
+| 12 | Inventory (parts, tires, shelves) | **Started** (story items list) | 5, 11 |
 | 13 | Customers, quoting and jobs | | 1, 7, 11, 12 |
 | 14 | Respect and heat | | 5 |
 | 15 | Shop upgrades and decorating | | 1, 9, 11 |
 | 16 | Employees and managers | | 6, 13 |
-| 17 | Story progression (milestones unlock scenes) | | 5, 10, everything it checks |
+| 17 | Story progression (milestones unlock scenes) | **Started** (Chapter 1, Scenes 1-7) | 5, 10, everything it checks |
 | 18 | Night missions (junkyard, stealth, guards) | | 1, 6, 14 |
 | 19 | Phone (texts, calls, real estate app) | | 7, 17 |
 | 20 | Locations and travel | | 5, 16 |
@@ -132,7 +132,7 @@ Main systems first, smaller ones after. Each one only depends on systems above i
 
 ## 6b. Screens, saving and UI (built)
 
-**Screen flow:** Title ("Press To Start") -> tap -> the camera pushes in on the car and the menu appears (New Game / Load Game) -> New Game opens the character creator -> Done shows the "Chapter 1" card and starts the game. Load Game goes straight to where you left off.
+**Screen flow:** Title ("Press To Start") -> tap -> the camera pushes in on the car and the menu appears (New Game / Load Game) -> New Game plays Scene 1 (the flashback) -> character creator -> the story carries on from Scene 2. Load Game goes straight to where you left off.
 - `Screens` (autoload) switches screens with a fade: `Screens.go_to(Screens.GAME, {"new_game": true})`. Only this changes scenes.
 - Phone back button: closes popups, goes back a screen, or opens the pause menu in game.
 - Title art comes from `tools/make_title_art.py` (`assets/ui/title_bg.png`).
@@ -159,3 +159,22 @@ Main systems first, smaller ones after. Each one only depends on systems above i
 - When you make new map art, add each new front wall to the tool's list and place a `WallOccluder` for it.
 
 **Final art:** draw new sheets in the same layout, drop them in `assets/characters/`, and nothing in code changes.
+
+---
+
+## 7. Story and cutscenes (built)
+
+**Story order:** `Story` (autoload) holds the list of steps in `FLOW` and saves the current one as `GameState.story_step`.
+- Each step is one of: `stage` (a side-view cutscene on its own screen), `creator`, `world` (a cutscene in the shop map), or `goal` (gameplay with a goal, like the cleanup).
+- Each scene's script lives at `scripts/story/<chapter>/<id>.gd`, for example `scripts/story/ch1/ch1_s4.gd`. It extends `StoryScene` and has one `play(d)` function.
+- When a scene ends, `Story.complete(id)` saves and starts the next one. Load Game picks up at the saved step.
+
+**Director** (`scripts/story/director.gd`): every cutscene command is a line you `await`.
+- `d.spawn`, `d.walk`, `d.face`, `d.say(who, text)`, `d.cam(at, zoom, secs)`, `d.fade_out`/`fade_in`, `d.caption`, `d.phone_ring`, `d.bark` (Rob's side comments during gameplay), `d.show_hint`, `d.toast`.
+- The Skip button (tap twice) races through to the end of the scene. `d.interactive()` turns Skip off for parts the player has to do.
+- Dialogue text is copied word for word from the story doc. A line that's only "(...)" shows as an action in italics.
+- Names and looks for story characters are in `scripts/story/cast.gd`. `[PLAYER]` is replaced with the player's name.
+
+**Stage scenes** (`scenes/story/stage.tscn`): a side-view backdrop, characters at 6x size, rain, color tint and the "drain" effect for the flashback. Backdrops and props come from `python tools/make_story_art.py`.
+
+**Shop props** (`scripts/world/props/`): `Junk` (trash, tires, cobwebs), `Dropoff` (dumpster, tire stack), `Workbench`, `WallSpot` (hang items like the certificate), `ShopSign` (missing letters until fixed). Each one saves through a flag such as `clean:g_bag1`. `ShopDressing` places them all. Prop art comes from `python tools/make_props.py`.

@@ -1,11 +1,14 @@
 extends Node
-## The game screen: loads the level, puts the player where the save says, and owns the
-## in-game HUD (just a pause button for now). A new game opens with the chapter card.
+## The game screen: loads the level, puts the player where the save says, owns the
+## in-game HUD (pause button), and plays the story steps that happen on the map
+## (cutscenes and goals, see the Story autoload).
 
 @onready var level: Node = $Level
 @onready var ui: CanvasLayer = $UI
 
+var director: Director
 var _pause: Control
+var _playing_step := ""
 
 
 func _ready() -> void:
@@ -13,10 +16,39 @@ func _ready() -> void:
 	var player := level.get_node_or_null("Actors/Player") as Node2D
 	if player and GameState.player_position != null:
 		player.global_position = GameState.player_position
+	director = Director.new()
+	director.name = "Director"
+	director.skip_inset = 110.0
+	add_child(director)
+	director.setup(level.get_node("GameCamera"), level.get_node("Actors"), ui)
+	director.host = self
+	director.add("player", player)
 	_build_hud()
-	if Screens.params.get("new_game", false):
-		_chapter_card("Chapter 1", "Reggie's Retail and Repair")
-		GameState.save_game()
+	play_story_step.call_deferred()
+
+
+## Plays the current story step if it happens on the map. Story calls this again
+## each time a step finishes.
+func play_story_step() -> void:
+	var id := Story.current()
+	var k := Story.kind(id)
+	if k != "world" and k != "goal":
+		return
+	if _playing_step == id:
+		return
+	var scene := Story.scene_script(id)
+	if scene == null:
+		push_error("No script for story step " + id)
+		return
+	_playing_step = id
+	director.skippable = k == "world"
+	await director.run(scene)
+	_playing_step = ""
+	Story.complete(id)
+
+
+func level_node(path: String) -> Node:
+	return level.get_node_or_null(path)
 
 
 func _exit_tree() -> void:
@@ -90,32 +122,3 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close_pause()
 		else:
 			_open_pause()
-
-
-## Big title card over the game for a couple of seconds.
-func _chapter_card(title: String, subtitle: String) -> void:
-	GameState.lock_input("chapter_card")
-	var card := ColorRect.new()
-	card.color = Color(0.02, 0.02, 0.05, 0.85)
-	card.set_anchors_preset(Control.PRESET_FULL_RECT)
-	card.theme = UIStyle.theme()
-	ui.add_child(card)
-	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.set_anchors_preset(Control.PRESET_FULL_RECT)
-	card.add_child(box)
-	var t := UIStyle.label(title, 78, UIStyle.ORANGE)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_constant_override("outline_size", 16)
-	box.add_child(t)
-	var s := UIStyle.label(subtitle, 40)
-	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(s)
-	card.modulate.a = 0.0
-	var tw := create_tween()
-	tw.tween_property(card, "modulate:a", 1.0, 0.6)
-	tw.tween_interval(2.2)
-	tw.tween_property(card, "modulate:a", 0.0, 0.8)
-	tw.tween_callback(func():
-		card.queue_free()
-		GameState.unlock_input("chapter_card"))

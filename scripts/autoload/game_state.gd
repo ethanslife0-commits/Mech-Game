@@ -18,6 +18,12 @@ var level_id: String = "reggies_shop"
 var player_position: Variant = null
 ## One-off world changes and story progress, e.g. "trash:lot_1" = picked up.
 var flags: Dictionary = {}
+## Where the story is (see the Story autoload), e.g. "ch1_s7".
+var story_step: String = "ch1_s1"
+## The shop's name (the player can rename it in Scene 6).
+var shop_name: String = "Reggie's Retail and Repair"
+## Things the player owns that aren't shop stock: decorations, tool sets. id -> count
+var items: Dictionary = {}
 var playtime: float = 0.0
 ## True while a game is being played (not on the title screen).
 var in_game: bool = false
@@ -62,6 +68,9 @@ func new_game() -> void:
 	level_id = "reggies_shop"
 	player_position = null
 	flags = {}
+	story_step = "ch1_s1"
+	shop_name = "Reggie's Retail and Repair"
+	items = {}
 	playtime = 0.0
 
 
@@ -84,6 +93,9 @@ func save_game() -> bool:
 		"level": level_id,
 		"position": [player_position.x, player_position.y] if player_position != null else null,
 		"flags": flags,
+		"story": story_step,
+		"shop_name": shop_name,
+		"items": items,
 		"playtime": playtime,
 	}
 	# Write to a temp file first so a crash mid-save can't destroy the old save.
@@ -114,6 +126,9 @@ func load_game() -> bool:
 	var pos = data.get("position")
 	player_position = Vector2(pos[0], pos[1]) if pos is Array and pos.size() == 2 else null
 	flags = data.get("flags", {})
+	story_step = data.get("story", "ch1_s2")
+	shop_name = data.get("shop_name", "Reggie's Retail and Repair")
+	items = data.get("items", {})
 	playtime = float(data.get("playtime", 0.0))
 	return true
 
@@ -136,6 +151,24 @@ func set_flag(id: String, value: Variant = true) -> void:
 
 func has_flag(id: String) -> bool:
 	return flags.has(id)
+
+
+# ---- items -------------------------------------------------------------------
+
+func add_item(id: String, count := 1) -> void:
+	items[id] = int(items.get(id, 0)) + count
+
+
+func has_item(id: String) -> bool:
+	return int(items.get(id, 0)) > 0
+
+
+func remove_item(id: String, count := 1) -> void:
+	var left := int(items.get(id, 0)) - count
+	if left <= 0:
+		items.erase(id)
+	else:
+		items[id] = left
 
 
 # ---- input locks -------------------------------------------------------------

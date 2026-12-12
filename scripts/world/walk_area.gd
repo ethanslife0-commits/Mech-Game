@@ -31,6 +31,10 @@ func rebuild() -> void:
 		if child is Polygon2D:
 			var poly := child as Polygon2D
 			poly.visible = show_zones
+			# A zone with an "open_flag" is closed off until that story flag is set
+			# (like Bay 2, boarded up until you pay Rob back).
+			if poly.has_meta("open_flag") and not GameState.has_flag(str(poly.get_meta("open_flag"))):
+				continue
 			var pts := PackedVector2Array()
 			for p in poly.polygon:
 				pts.append(poly.transform * p)

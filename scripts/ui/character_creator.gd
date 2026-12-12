@@ -471,8 +471,7 @@ func _done() -> void:
 		return
 	GameState.player_name = player_name
 	GameState.player_appearance = look
-	GameState.save_game()
-	Screens.go_to(Screens.GAME, {"new_game": true})
+	Story.complete("creator")
 
 
 func _show_toast(text: String) -> void:
