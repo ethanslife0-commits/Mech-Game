@@ -19,6 +19,7 @@ GameState="*res://scripts/autoload/game_state.gd"
 Screens="*res://scripts/autoload/screens.gd"
 Story="*res://scripts/autoload/story.gd"
 Audio="*res://scripts/autoload/audio.gd"
+Clock="*res://scripts/autoload/clock.gd"
 
 [display]
 

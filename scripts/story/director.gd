@@ -104,6 +104,10 @@ func setup(cam: Camera2D, parent: Node2D, layer: CanvasLayer) -> void:
 
 
 ## Plays a scene script to the end.
+func is_running() -> bool:
+	return _running
+
+
 func run(scene: StoryScene) -> void:
 	current_scene = scene
 	_running = true

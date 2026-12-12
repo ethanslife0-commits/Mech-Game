@@ -47,6 +47,10 @@ var tire_stack: Dropoff
 var cert_spot: WallSpot
 var sign_label: ShopSign
 var chair: Sprite2D
+var truck: Truck
+## Bay 1's roll-up door: half open and dented, then closed once repaired, then gone (rolled up)
+## once the shop opens (Scene 11).
+var bay1_door: WallOccluder
 
 
 func _ready() -> void:
@@ -128,7 +132,8 @@ func _ready() -> void:
 	add_child(cert_spot)
 	cert_spot.set_waiting(false)
 
-	_bay_door("Bay1Door", "res://assets/props/bay_door_half.png", 275, not GameState.has_flag("bay1_door_fixed"))
+	bay1_door = _bay_door("Bay1Door", "res://assets/props/bay_door_half.png", 275, true)
+	refresh_bay1()
 	_bay_door("Bay2Boards", "res://assets/props/bay_door_boarded.png", 515, not GameState.has_flag("bay2_open"))
 
 	chair = _floor_sprite("res://assets/props/lawn_chair.png", Vector2(1040, 958), actors)
@@ -137,6 +142,29 @@ func _ready() -> void:
 	sign_label.position = Vector2(1138, 792)
 	sign_label.size = Vector2(200, 56)
 	add_child(sign_label)
+
+	truck = Truck.new()
+	truck.name = "Truck"
+	truck.position = Vector2(1190, 640)
+	actors.add_child(truck)
+
+
+## Bay 1's door picture for where the story is.
+func refresh_bay1() -> void:
+	if bay1_door == null:
+		return
+	if GameState.has_flag("open_for_business"):
+		bay1_door.visible = false
+	elif GameState.has_flag("upgrade:door"):
+		bay1_door.visible = true
+		var closed := "res://assets/props2/bay_door_closed.png"
+		if ResourceLoader.exists(closed):
+			bay1_door.texture = load(closed)
+			bay1_door.modulate = Color.WHITE
+		else:
+			bay1_door.modulate = Color(1.15, 1.15, 1.2)
+	else:
+		bay1_door.visible = true
 
 
 ## The junk still lying around (not cleared yet).
@@ -184,9 +212,9 @@ func _interactable(node: Interactable, path: String, at: Vector2, interact_offse
 	return s
 
 
-func _bay_door(node_name: String, path: String, x: float, show: bool) -> void:
+func _bay_door(node_name: String, path: String, x: float, show: bool) -> WallOccluder:
 	if not show:
-		return
+		return null
 	var s := WallOccluder.new()
 	s.name = node_name
 	s.texture = load(path)
@@ -196,3 +224,4 @@ func _bay_door(node_name: String, path: String, x: float, show: bool) -> void:
 	s.fade_group = "garage"
 	s.faded_alpha = 0.3
 	actors.add_child(s)
+	return s

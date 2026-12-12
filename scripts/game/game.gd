@@ -1,18 +1,25 @@
 extends Node
-## The game screen: loads the level, puts the player where the save says, owns the
-## in-game HUD (pause button), and plays the story steps that happen on the map
-## (cutscenes and goals, see the Story autoload).
+## The game screen: loads the level for where you are (GameState.level_id), puts the
+## player where the save says, owns the in-game HUD (status panel, pause button), and
+## plays the story steps that happen on the map (cutscenes and goals, see Story).
+##
+## At the shop it also adds the business systems if they're built:
+##   scripts/business/shop_business.gd  (customers, jobs, bays)  -> child "Business"
+##   scripts/office/office.gd           (desk menus, job board)  -> child "Office"
+## Each gets setup(game) after the level is ready.
 
 @onready var level: Node = $Level
 @onready var ui: CanvasLayer = $UI
 
 var director: Director
+var hud: GameHUD
 var _pause: Control
 var _playing_step := ""
 
 
 func _ready() -> void:
 	GameState.in_game = true
+	_load_level()
 	var player := level.get_node_or_null("Actors/Player") as Node2D
 	if player and GameState.player_position != null:
 		player.global_position = GameState.player_position
@@ -23,9 +30,41 @@ func _ready() -> void:
 	director.setup(level.get_node("GameCamera"), level.get_node("Actors"), ui)
 	director.host = self
 	director.add("player", player)
-	Audio.ambience("loop_street", -6.0)
+	Audio.ambience(Locations.PLACES.get(GameState.level_id, {}).get("ambience", "loop_street"), -6.0)
 	_build_hud()
+	if GameState.level_id == "reggies_shop":
+		_add_system("Business", "res://scripts/business/shop_business.gd")
+		_add_system("Office", "res://scripts/office/office.gd")
 	play_story_step.call_deferred()
+
+
+## Swap the default level (Reggie's) for the one the save says we're at.
+func _load_level() -> void:
+	var id := GameState.level_id
+	if id == "reggies_shop":
+		return
+	var path := Locations.scene_of(id)
+	if path == "" or not ResourceLoader.exists(path):
+		push_error("No level for " + id + ", going back to the shop")
+		GameState.level_id = "reggies_shop"
+		return
+	var old := level
+	remove_child(old)
+	old.free()
+	level = (load(path) as PackedScene).instantiate()
+	level.name = "Level"
+	add_child(level)
+	move_child(level, 0)
+
+
+func _add_system(node_name: String, path: String) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var n: Node = (load(path) as GDScript).new()
+	n.name = node_name
+	add_child(n)
+	if n.has_method("setup"):
+		n.setup(self)
 
 
 ## Plays the current story step if it happens on the map. Story calls this again
@@ -33,7 +72,14 @@ func _ready() -> void:
 func play_story_step() -> void:
 	var id := Story.current()
 	var k := Story.kind(id)
-	if k != "world" and k != "goal":
+	if k != "world" and k != "goal" and k != "mission":
+		return
+	# A scene that waits for something (time, money...) is started by Story when ready.
+	var w := Story.option("when", id)
+	if w != "" and not Story._condition(w):
+		return
+	var at := Story.option("at", id)
+	if at != "" and at != GameState.level_id:
 		return
 	if _playing_step == id:
 		return
@@ -43,8 +89,10 @@ func play_story_step() -> void:
 		return
 	_playing_step = id
 	director.skippable = k == "world"
+	Clock.hold("story")
 	await director.run(scene)
 	_playing_step = ""
+	Clock.release("story")
 	Story.complete(id)
 
 
@@ -65,6 +113,10 @@ func _build_hud() -> void:
 	var safe := UIStyle.safe_margins(root)
 	safe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(safe)
+	hud = GameHUD.new()
+	hud.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	hud.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	safe.add_child(hud)
 	var corner := HBoxContainer.new()
 	corner.size_flags_horizontal = Control.SIZE_SHRINK_END
 	corner.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

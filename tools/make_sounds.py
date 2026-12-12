@@ -475,6 +475,208 @@ def car_music_loop():
     return out
 
 
+# ---- Scenes 8-22
+def cash():
+    """Register ding plus a coin jingle."""
+    ding = env(mix((tone(1760, 0.5), 0, 0.6), (tone(2637, 0.4), 0, 0.3)), 0.002, curve=3)
+    coins = mix(*[(clank(2400 + i * 310, 0.18, 300 + i), i * 0.045, 0.25) for i in range(4)])
+    return room(mix((coins, 0, 1.0), (ding, 0.12, 0.7)), 0.2)
+
+
+def alarm():
+    """Two-tone alarm (one cycle; loop it)."""
+    a = fade(tone(880, 0.32, "square"), 0.005, 0.005)
+    b = fade(tone(660, 0.32, "square"), 0.005, 0.005)
+    return lowpass(cat(a, b), 3500)
+
+
+def alert():
+    """The sting when a guard notices you."""
+    return room(mix((env(tone(1200, 0.25, "saw", 1500), 0.002, curve=2), 0, 0.5),
+                    (env(tone(600, 0.3, "square", 750), 0.002, curve=2), 0, 0.3)), 0.3)
+
+
+def hide():
+    return mix((rustle(0.35, 400, 400, 3000, 30), 0, 1.0), (thud(90, 0.12), 0.05, 0.4))
+
+
+def bolt_drop():
+    return room(mix((clank(1500, 0.6, 410), 0, 0.8), (clank(1900, 0.3, 411), 0.16, 0.4),
+                    (clank(1700, 0.2, 412), 0.27, 0.25)), 0.4, 1.4)
+
+
+def dog_bark():
+    def woof(seed):
+        f = 380 + seed * 20
+        body = env(lowpass(tone(f, 0.16, "saw", f * 0.7), 1400), 0.005, curve=1.8)
+        return mix((body, 0, 1.0), (env(bandpass(noise(0.12, seed), 400, 2500), 0.003, curve=2), 0, 0.4))
+    return room(lowpass(mix((woof(1), 0, 1.0), (woof(2), 0.24, 0.8)), 2200), 0.5, 2.0)
+
+
+def garage_door():
+    """A roll-up door going up: rattling chain, motor hum, thunk at the top."""
+    sec = 2.6
+    hum = lowpass(tone(95, sec, "saw"), 400)
+    rattle = [v * (0.5 + 0.5 * abs(math.sin(i / RATE * TAU * 9))) for i, v in enumerate(bandpass(noise(sec, 420), 700, 3500))]
+    return fade(mix((hum, 0, 0.4), (rattle, 0, 0.35), (thud(70, 0.35), sec - 0.1, 0.9),
+                    (clank(600, 0.4, 421), sec - 0.08, 0.3)), 0.2, 0.05)
+
+
+def lift_up():
+    sec = 2.2
+    whine = lowpass(tone(140, sec, "saw", 210), 900)
+    return fade(mix((whine, 0, 0.5), (lowpass(noise(sec, 430), 600), 0, 0.3), (thud(60, 0.3), sec - 0.05, 0.6)), 0.15, 0.05)
+
+
+def lights_on():
+    """Fluorescent tubes flickering on."""
+    parts = []
+    for i, t in enumerate((0, 0.12, 0.2, 0.45)):
+        parts.append((clank(3000, 0.05, 440 + i), t, 0.3))
+        parts.append((tone(120, 0.08), t, 0.3))
+    parts.append((fade(mix((tone(120, 1.0), 0, 0.3), (tone(240, 1.0), 0, 0.12)), 0.05, 0.5), 0.5, 1.0))
+    return room(mix(*parts), 0.25)
+
+
+def car_start():
+    crank = cat(*[env(lowpass(noise(0.11, 450 + i), 500), 0.01, curve=1.5) for i in range(4)])
+    sec = 1.4
+    idle = []
+    ph = 0.0
+    for i in range(n(sec)):
+        f = 30 + 25 * math.exp(-i / n(0.3))
+        ph += TAU * f / RATE
+        idle.append(math.sin(ph) * 0.6 + (((ph / TAU) % 1.0) * 2 - 1) * 0.4)
+    idle = fade(lowpass(idle, 450), 0.02, 0.3)
+    return mix((crank, 0, 0.8), (idle, 0.42, 1.0))
+
+
+def peel_out():
+    sec = 1.8
+    rev = []
+    ph = 0.0
+    for i in range(n(sec)):
+        t = i / n(sec)
+        f = 40 + 80 * min(1.0, t * 2.5)
+        ph += TAU * f / RATE
+        rev.append(math.sin(ph) * 0.5 + (((ph / TAU) % 1.0) * 2 - 1) * 0.5)
+    rev = lowpass(rev, 900)
+    squeal = env(bandpass(tone(2100, 1.2, "saw", 1700), 1200, 4500), 0.05, curve=1.2)
+    return fade(mix((rev, 0, 0.8), (squeal, 0.1, 0.25)), 0.02, 0.4)
+
+
+def police_pass():
+    """A cruiser rolling slowly past: engine swell and a short siren chirp."""
+    sec = 3.5
+    eng = lowpass(tone(42, sec, "saw"), 350)
+    eng = [v * math.sin(i / len(eng) * math.pi) ** 2 for i, v in enumerate(eng)]
+    chirp = env(tone(700, 0.35, "square", 1300), 0.01, curve=1.5)
+    return mix((eng, 0, 1.0), (lowpass(chirp, 2500), 1.4, 0.18))
+
+
+def paper_rip():
+    return env(bandpass(noise(0.45, 460), 800, 6000), 0.01, curve=0.8)
+
+
+def socket_click():
+    return mix((clank(2600, 0.08, 470), 0, 0.5), (env(highpass(noise(0.01, 471), 3000), 0.0005), 0, 0.6))
+
+
+def pour():
+    sec = 1.2
+    s = bandpass(noise(sec, 480), 300, 2200)
+    s = [v * (0.6 + 0.4 * math.sin(i / RATE * TAU * 7)) for i, v in enumerate(s)]
+    return fade(s, 0.1, 0.2)
+
+
+def air_hiss():
+    return env(highpass(noise(0.6, 490), 2500), 0.02, curve=1.3)
+
+
+def success():
+    return room(mix((env(tone(784, 0.2, "tri"), 0.003), 0, 0.6), (env(tone(1175, 0.35, "tri"), 0.003), 0.09, 0.6)), 0.2)
+
+
+def fail():
+    return mix((env(tone(300, 0.25, "square", 220), 0.003, curve=1.5), 0, 0.35),)
+
+
+def heartbeat():
+    beat = cat(thud(55, 0.15, 0.7), silence(0.12), gain(thud(50, 0.15, 0.7), 0.7), silence(0.45))
+    return lowpass(beat, 300)
+
+
+def night_loop():
+    """Crickets and far-off traffic."""
+    sec = 6.0
+    crick = [0.0] * n(sec)
+    r = random.Random(500)
+    for k in range(int(sec * 3)):
+        o = n(r.uniform(0, sec - 0.2))
+        f = r.choice((4200, 4600, 5000))
+        for j in range(5):
+            c = env(tone(f, 0.018), 0.002, curve=2)
+            oo = o + n(j * 0.028)
+            for i, v in enumerate(c):
+                if oo + i < len(crick):
+                    crick[oo + i] += v * 0.3
+    far = lowpass(noise(sec, 501), 220)
+    return loop_seam(mix((crick, 0, 0.5), (far, 0, 0.8)))
+
+
+def luckys_loop():
+    """Old jukebox soul from inside, people talking outside."""
+    sec = 6.72
+    beat = 0.56
+    out = [0.0] * n(sec)
+    chords = [(196, 247, 294), (165, 208, 247), (175, 220, 262), (196, 247, 294)]
+    for b in range(int(sec / beat)):
+        ch = chords[(b // 3) % 4]
+        for f in ch:
+            s = env(lowpass(tone(f, beat * 0.95, "tri"), 900), 0.02, curve=1.5)
+            o = n(b * beat)
+            for i, v in enumerate(s):
+                if o + i < len(out):
+                    out[o + i] += v * 0.2
+        k = thud(60, 0.2, 0.7)
+        o = n(b * beat)
+        for i, v in enumerate(k):
+            if o + i < len(out):
+                out[o + i] += v * (0.5 if b % 2 == 0 else 0.25)
+    music = lowpass(out, 1200)
+    chatter = bandpass(noise(sec, 510), 300, 1500)
+    chatter = [v * (0.5 + 0.5 * abs(math.sin(i / RATE * TAU * 1.7)) * abs(math.sin(i / RATE * TAU * 0.6)))
+               for i, v in enumerate(chatter)]
+    return loop_seam(mix((music, 0, 0.8), (chatter, 0, 0.25)))
+
+
+def tv_loop():
+    """A small TV in another room: muffled voice-like babble."""
+    sec = 5.0
+    babble = []
+    r = random.Random(520)
+    ph = 0.0
+    f = 180.0
+    for i in range(n(sec)):
+        if i % n(0.12) == 0:
+            f = r.uniform(150, 260)
+        ph += TAU * f / RATE
+        babble.append(math.sin(ph) * (0.5 + 0.5 * math.sin(i / RATE * TAU * 4)))
+    return loop_seam(lowpass(mix((babble, 0, 0.6), (bandpass(noise(sec, 521), 400, 2000), 0, 0.2)), 1100))
+
+
+def radio_loop():
+    """A guard's radio: static and a far-away voice."""
+    sec = 4.0
+    static = bandpass(noise(sec, 530), 800, 3500)
+    v = []
+    ph = 0.0
+    for i in range(n(sec)):
+        ph += TAU * (210 + 40 * math.sin(i / RATE * TAU * 3)) / RATE
+        v.append(math.sin(ph) * max(0.0, math.sin(i / RATE * TAU * 0.7)))
+    return loop_seam(mix((static, 0, 0.25), (bandpass(v, 300, 2500), 0, 0.5)))
+
+
 SOUNDS = {
     "ui_tap": ui_tap, "ui_back": ui_back, "ui_open": ui_open, "toast": toast, "got_item": got_item,
     "blip": blip, "step_1": lambda: step(1), "step_2": lambda: step(2), "step_3": lambda: step(3),
@@ -488,6 +690,11 @@ SOUNDS = {
     "whoosh": whoosh, "chapter_sting": chapter_sting, "flashback_drain": flashback_drain,
     "loop_rain": rain_loop, "loop_shop": shop_hum, "loop_street": street_loop, "loop_apartment": apartment_loop,
     "loop_car_music": car_music_loop,
+    "cash": cash, "alarm": alarm, "alert": alert, "hide": hide, "bolt_drop": bolt_drop, "dog_bark": dog_bark,
+    "garage_door": garage_door, "lift_up": lift_up, "lights_on": lights_on, "car_start": car_start,
+    "peel_out": peel_out, "police_pass": police_pass, "paper_rip": paper_rip, "socket_click": socket_click,
+    "pour": pour, "air_hiss": air_hiss, "success": success, "fail": fail, "heartbeat": heartbeat,
+    "loop_night": night_loop, "loop_luckys": luckys_loop, "loop_tv": tv_loop, "loop_radio": radio_loop,
 }
 
 if __name__ == "__main__":

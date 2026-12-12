@@ -4,6 +4,7 @@ extends NavigationRegion2D
 ## Edit the polygons in the editor to change where characters can walk.
 ## Overlapping zones are joined by the navigation baker, which is how doorways connect rooms.
 ## Anything outside every zone (walls, the wall between the bays) is not walkable.
+## Polygons with the meta "blocker" are holes cut out of the zones (solid objects).
 
 ## Emitted once the navigation map has this area and paths can be asked for.
 signal became_ready
@@ -26,11 +27,20 @@ func _ready() -> void:
 func rebuild() -> void:
 	var nav := NavigationPolygon.new()
 	nav.agent_radius = edge_margin
+	var source := NavigationMeshSourceGeometryData2D.new()
 	var have_probe := false
 	for child in get_children():
 		if child is Polygon2D:
 			var poly := child as Polygon2D
 			poly.visible = show_zones
+			# A zone with meta "blocker" is a solid thing inside a walkable area (a stack of
+			# crushed cars, a crate): it's cut out of the zones around it.
+			if poly.has_meta("blocker"):
+				var hole := PackedVector2Array()
+				for p in poly.polygon:
+					hole.append(poly.transform * p)
+				source.add_obstruction_outline(hole)
+				continue
 			# A zone with an "open_flag" is closed off until that story flag is set
 			# (like Bay 2, boarded up until you pay Rob back).
 			if poly.has_meta("open_flag") and not GameState.has_flag(str(poly.get_meta("open_flag"))):
@@ -43,7 +53,7 @@ func rebuild() -> void:
 				if not have_probe:
 					_probe = _centroid(pts)
 					have_probe = true
-	NavigationServer2D.bake_from_source_geometry_data(nav, NavigationMeshSourceGeometryData2D.new())
+	NavigationServer2D.bake_from_source_geometry_data(nav, source)
 	navigation_polygon = nav
 
 

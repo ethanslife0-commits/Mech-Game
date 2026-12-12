@@ -41,3 +41,8 @@ func go_to(path: String, new_params: Dictionary = {}, fade_time := 0.45) -> void
 	await t2.finished
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_busy = false
+
+
+## True while switching screens (nothing should start mid-fade).
+func is_busy() -> bool:
+	return _busy

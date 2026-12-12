@@ -33,6 +33,17 @@ const VOICES := {
 	"owner1": {"voice": "male", "pitch": 1.15, "rate": 1.05},
 	"owner2": {"voice": "female", "pitch": 0.9, "rate": 1.0},
 	"owner3": {"voice": "male2", "pitch": 0.85, "rate": 1.0},
+	"dante": {"voice": "male", "pitch": 0.8, "rate": 0.92},
+	"guard": {"voice": "male2", "pitch": 0.82, "rate": 0.95},
+	"security": {"voice": "male", "pitch": 0.9, "rate": 1.15},
+	"customer_first": {"voice": "male2", "pitch": 1.05, "rate": 1.05},
+	"customer_lady": {"voice": "female", "pitch": 0.85, "rate": 0.95},
+	"shady_boss": {"voice": "male", "pitch": 0.85, "rate": 1.0},
+	"shady_goon": {"voice": "male2", "pitch": 0.75, "rate": 1.0},
+	"crazy": {"voice": "male2", "pitch": 1.25, "rate": 1.25},
+	"after_hours": {"voice": "male", "pitch": 0.9, "rate": 0.9},
+	"news": {"voice": "female", "pitch": 1.05, "rate": 1.1},
+	"apprentice": {"voice": "male2", "pitch": 1.3, "rate": 1.15},
 }
 ## The player's voice choices (picked in the pause menu).
 const PLAYER_VOICES := [
