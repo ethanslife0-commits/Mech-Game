@@ -14,12 +14,12 @@ Main systems first, smaller ones after. Each one only depends on systems above i
 |---|---|---|---|
 | 1 | Movement and tapping (walk areas, tap to move, tap objects) | **Built** | none |
 | 2 | Game camera (follows the player, cutscenes can take control) | **Built** (follow only) | 1 |
-| 3 | Character look (layered sprites, 4 directions) | **Built** (placeholder art) | none |
+| 3 | Character look (layered sprites, 4 directions) | **Built** (generated cartoon art, 180+ parts) | none |
 | 4 | Input locks (who's allowed to take taps right now) | **Built** | none |
-| 5 | Game state and saving | Next | none |
+| 5 | Game state and saving | **Built** (one autosaved slot) | none |
 | 6 | Clock (days, hours, night) | Next | 5 |
-| 7 | UI framework (HUD, phone, menus, dialogue box) | Next | 4, 5 |
-| 8 | Character creator (first start) | After UI | 3, 5, 7 |
+| 7 | UI framework (HUD, phone, menus, dialogue box) | **Started** (theme, screens, title, menu, pause) | 4, 5 |
+| 8 | Character creator (first start) | **Built** | 3, 5, 7 |
 | 9 | Objects with states (doors, sign, lights, trash) | | 1, 5 |
 | 10 | Dialogue and cutscenes | | 2, 4, 7 |
 | 11 | Money | | 5 |
@@ -104,35 +104,49 @@ Main systems first, smaller ones after. Each one only depends on systems above i
 - On start they're merged into one navigation map. Overlapping shapes join, which is how doorways connect rooms.
 - To change where you can walk, edit the polygons in the editor.
 
-## 6. Character look (built, placeholder art)
+## 6. Character look (built)
 
-**Style:** chibi proportions to match the map. The head is about 1/3 of the height, with thick dark outlines, simple dot eyes and soft shading. About 64 px tall in world units (the office door is about 90).
+**Style:** chibi proportions to match the map: a big head (about 1/3 of the height), thick dark outlines and soft shading. About 62 px tall in world units.
+
+**Art is generated** by `tools/make_character_parts.py` (drawing code in `tools/charart/`). It writes every part sheet into `assets/characters/parts/<category>/` plus `catalog.json`. The game reads `catalog.json`, so a part added to the tool shows up in the creator with no code changes. Run `python tools/make_character_parts.py preview` to rebuild everything and write a preview sheet. When real hand-drawn art arrives, it replaces these sheets using the same layout.
+
+**What you can change (16 categories):** head shape, eyes, brows, nose, mouth, face marks (freckles, scars, grease...), facial hair, hairstyle (21), hat (12), glasses, earrings, top (18), bottom (10), shoes (8), gloves. Colors: skin, eyes, lips, hair, hair tips, beard, and a main + second color for each clothing item, from palettes or a custom color picker.
 
 **4 directions:**
 - Walking down shows the front.
 - Walking up shows the back.
 - Walking left or right shows the side. One side drawing is flipped for the other direction.
 
-**Layers (paper doll):** these are stacked in this order, and every layer uses the same frame grid so they always line up.
-1. Body (skin: head, arms, hands)
-2. Shoes
-3. Pants
-4. Shirt
-5. Face (eyes)
-6. Hair (style picked from several sheets)
-7. Hat (none / cap)
+**Sheets:**
+- Frame 96 x 160, drawn at 2x detail and shown at half size (sharp on phones). Feet 3 px above the bottom.
+- 5 columns: idle, walk 1-4. 3 rows: front, back, side (facing right).
+- A part can have up to 4 sheets, drawn in this order: `_b` (fixed colors, under), main (tinted with the part's main color), `_a` (tinted with its second color), `_f` (fixed colors on top, like eye whites, teeth, buttons, laces).
+- Tinted sheets are drawn in white and greys with dark outlines, so one drawing works for every color.
 
-**Colors:**
-- Layers are drawn in white and greys with black outlines, then tinted in-game.
-- One drawing covers every skin tone, hair color and outfit color.
-- Black outlines stay black when tinted.
+**Drawing order (slots, bottom to top):** back hair, body, head, face marks, eyes, brows, nose, mouth, shoes, bottom, top, arms, sleeves, gloves, facial hair, earrings, glasses, front hair, hat. Arms draw over the shirt and sleeves over the arms, so a side-view arm swings in front of the body. This list lives in `CharacterCatalog.SLOTS`.
 
-**Sheet layout (every layer):**
-- Frame size: 48 x 72.
-- 5 columns: idle, walk 1, walk 2, walk 3, walk 4.
-- 3 rows: front (walking down), back (walking up), side (facing right).
+**Data:**
+- `CharacterCatalog`: the parts list, palettes, defaults, slots and the creator's tabs. Pure data.
+- `CharacterAppearance` (Resource): `parts` (category -> id) and `colors` (key -> Color). Anything missing falls back to the catalog default, so saves keep working when new categories are added. Has `to_dict()`/`from_dict()` for saving and `random()` for NPCs.
+- `CharacterRig`: one sprite per slot sheet, all on the same frame. NPCs use the same rig with their own appearance.
 
-**Data:** `CharacterAppearance` (a Resource) stores skin tone, hair style and color, shirt, pants, shoe and hat choices. The character creator will just edit one of these. NPCs use the same rig with their own appearance, so customers can be randomized.
+## 6b. Screens, saving and UI (built)
+
+**Screen flow:** Title ("Press To Start") -> tap -> the camera pushes in on the car and the menu appears (New Game / Load Game) -> New Game opens the character creator -> Done shows the "Chapter 1" card and starts the game. Load Game goes straight to where you left off.
+- `Screens` (autoload) switches screens with a fade: `Screens.go_to(Screens.GAME, {"new_game": true})`. Only this changes scenes.
+- Phone back button: closes popups, goes back a screen, or opens the pause menu in game.
+- Title art comes from `tools/make_title_art.py` (`assets/ui/title_bg.png`).
+
+**Saving:** `GameState` holds all saved data and writes one save slot to `user://save.json` (JSON, versioned, written to a temp file first so a crash can't corrupt it).
+- Autosaves: after the character creator, when something changes in the world (like trash picked up), every 60 seconds, when the app goes to the background, and on quit.
+- New Game asks before replacing an existing save. Load Game is greyed out when there's no save.
+- World objects remember changes through flags, like `trash:lot_1`.
+
+**Mobile UI rules (`UIStyle`):**
+- Every screen uses `UIStyle.theme()`: chunky cartoon buttons with dark outlines, matching the map.
+- Tap targets are at least 84 px tall (about 9 mm on phones), and text is 24 px or bigger.
+- `UIStyle.safe_margins()` keeps UI out of notches and rounded corners.
+- Landscape only. Layouts stretch for wide phones (the 1280x720 base expands sideways).
 
 **Front walls and see-through walls (built):**
 - Walls that face the camera are cut out of the map into their own sprite by `tools/make_wall_overlays.py`, with the doorways left see-through.

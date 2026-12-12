@@ -11,6 +11,7 @@ var interacted_with := ""
 
 
 func _ready() -> void:
+	GameState.saving_enabled = false
 	level = load("res://scenes/main.tscn").instantiate()
 	add_child(level)
 	tap = level.get_node("Level/TapController")

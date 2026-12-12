@@ -1,59 +1,76 @@
 class_name CharacterRig
 extends Node2D
-## Draws a character from stacked sprite layers (paper doll) and animates them together.
-## Every layer sheet uses the same grid: 5 columns (idle, walk1-4) x 3 rows (front, back, side).
-## The rig's origin is the character's feet.
+## Draws a character from stacked part sheets (paper doll) and animates them together.
+## Every sheet uses the same grid: 5 columns (idle, walk 1-4) x 3 rows (front, back, side).
+## The parts and their drawing order come from CharacterCatalog. The rig's origin is the feet.
 
 enum Facing { DOWN, UP, LEFT, RIGHT }
 
-const FRAME_SIZE := Vector2i(48, 72)
 const COLUMNS := 5
 const ROWS := 3
 const ROW_FRONT := 0
 const ROW_BACK := 1
 const ROW_SIDE := 2
-const ART_DIR := "res://assets/characters/placeholder/"
+## Sheets are drawn at 2x detail and shown at half size.
+const ART_SCALE := 0.5
+## Where the feet are inside a frame, measured up from the frame's bottom edge.
+const FEET_FROM_BOTTOM := 3.0
 
 @export var walk_fps: float = 8.0
 
 var facing: Facing = Facing.DOWN
 var walking: bool = false
 
-var _layers: Dictionary = {}   # layer name -> Sprite2D
+var _sprites: Array[Sprite2D] = []
 var _frame_time: float = 0.0
 var _walk_frame: int = 0
-
-# Drawing order, bottom to top.
-const LAYER_ORDER := ["body", "shoes", "pants", "shirt", "face", "hair", "hat"]
+var _layer_root: Node2D
+var _pending: CharacterAppearance
 
 
 func _ready() -> void:
-	for layer_name in LAYER_ORDER:
-		var s := Sprite2D.new()
-		s.name = layer_name.capitalize()
-		s.hframes = COLUMNS
-		s.vframes = ROWS
-		s.centered = true
-		s.offset = Vector2(0, -FRAME_SIZE.y / 2.0)
-		add_child(s)
-		_layers[layer_name] = s
+	_layer_root = Node2D.new()
+	_layer_root.name = "Layers"
+	_layer_root.scale = Vector2(ART_SCALE, ART_SCALE)
+	add_child(_layer_root)
+	var fs := CharacterCatalog.frame_size()
+	for slot in CharacterCatalog.SLOTS:
+		for suffix in CharacterCatalog.SHEET_SUFFIXES:
+			var s := Sprite2D.new()
+			s.name = "%s%s" % [slot[0], suffix]
+			s.hframes = COLUMNS
+			s.vframes = ROWS
+			s.offset = Vector2(0, -fs.y / 2.0 + FEET_FROM_BOTTOM)
+			s.visible = false
+			_layer_root.add_child(s)
+			_sprites.append(s)
+	if _pending:
+		apply_appearance(_pending)
 	_update_frames()
 
 
-## Apply a look to every layer: picks each layer's sheet and tint.
+## Show a look. Safe to call before the rig is in the tree.
 func apply_appearance(a: CharacterAppearance) -> void:
-	if _layers.is_empty():
-		await ready
-	_set_layer("body", "body_0.png", a.skin_tone)
-	_set_layer("shoes", "shoes_0.png", a.shoe_color)
-	_set_layer("pants", "pants_0.png", a.pants_color)
-	_set_layer("shirt", "shirt_0.png", a.shirt_color)
-	_set_layer("face", "face_0.png", Color.WHITE)
-	_set_layer("hair", "hair_%d.png" % a.hair_style, a.hair_color)
-	if a.hat_style > 0:
-		_set_layer("hat", "hat_%d.png" % a.hat_style, a.hat_color)
-	else:
-		_set_layer("hat", "", Color.WHITE)
+	if _sprites.is_empty():
+		_pending = a
+		return
+	var i := 0
+	for slot in CharacterCatalog.SLOTS:
+		var category: String = slot[1]
+		var part: String = slot[2]
+		var item := a.get_part(category)
+		for suffix in CharacterCatalog.SHEET_SUFFIXES:
+			var s := _sprites[i]
+			i += 1
+			var path := "" if item == "none" else CharacterCatalog.sheet_path(category, item, part, suffix)
+			if path == "":
+				s.visible = false
+				s.texture = null
+				continue
+			s.texture = load(path)
+			s.visible = true
+			var key: String = slot[3] if suffix == "" else (slot[4] if suffix == "_a" else "")
+			s.modulate = a.get_color(key) if key != "" else Color.WHITE
 	_update_frames()
 
 
@@ -93,16 +110,6 @@ func _process(delta: float) -> void:
 		_update_frames()
 
 
-func _set_layer(layer_name: String, file: String, tint: Color) -> void:
-	var s: Sprite2D = _layers[layer_name]
-	if file == "":
-		s.texture = null
-		return
-	var path := ART_DIR + file
-	s.texture = load(path) if ResourceLoader.exists(path) else null
-	s.modulate = tint
-
-
 func _update_frames() -> void:
 	var row := ROW_FRONT
 	match facing:
@@ -112,6 +119,6 @@ func _update_frames() -> void:
 			row = ROW_SIDE
 	var column := (1 + _walk_frame) if walking else 0
 	var flip := facing == Facing.LEFT
-	for s: Sprite2D in _layers.values():
+	for s in _sprites:
 		s.frame_coords = Vector2i(column, row)
 		s.flip_h = flip

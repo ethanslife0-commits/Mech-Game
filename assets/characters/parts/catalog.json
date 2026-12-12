@@ -1,0 +1,1234 @@
+{
+ "frame": [
+  96,
+  160
+ ],
+ "columns": 5,
+ "rows": 3,
+ "categories": {
+  "body": [
+   {
+    "id": "base",
+    "name": "Body",
+    "sheets": [
+     "",
+     "_arms"
+    ]
+   }
+  ],
+  "head": [
+   {
+    "id": "round",
+    "name": "Round",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "oval",
+    "name": "Oval",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "square",
+    "name": "Square",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "heart",
+    "name": "Heart",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "wide",
+    "name": "Wide",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "long",
+    "name": "Long",
+    "sheets": [
+     ""
+    ]
+   }
+  ],
+  "eyes": [
+   {
+    "id": "round",
+    "name": "Round",
+    "sheets": [
+     "",
+     "_b",
+     "_f"
+    ]
+   },
+   {
+    "id": "big",
+    "name": "Big",
+    "sheets": [
+     "",
+     "_b",
+     "_f"
+    ]
+   },
+   {
+    "id": "almond",
+    "name": "Almond",
+    "sheets": [
+     "",
+     "_b",
+     "_f"
+    ]
+   },
+   {
+    "id": "lashes",
+    "name": "Lashes",
+    "sheets": [
+     "",
+     "_b",
+     "_f"
+    ]
+   },
+   {
+    "id": "sleepy",
+    "name": "Sleepy",
+    "sheets": [
+     "",
+     "_b",
+     "_f"
+    ]
+   },
+   {
+    "id": "narrow",
+    "name": "Narrow",
+    "sheets": [
+     "",
+     "_b",
+     "_f"
+    ]
+   },
+   {
+    "id": "determined",
+    "name": "Focused",
+    "sheets": [
+     "",
+     "_b",
+     "_f"
+    ]
+   },
+   {
+    "id": "tired",
+    "name": "Tired",
+    "sheets": [
+     "",
+     "_b",
+     "_f"
+    ]
+   },
+   {
+    "id": "wide",
+    "name": "Wide",
+    "sheets": [
+     "",
+     "_b",
+     "_f"
+    ]
+   },
+   {
+    "id": "starry",
+    "name": "Sparkle",
+    "sheets": [
+     "",
+     "_b",
+     "_f"
+    ]
+   },
+   {
+    "id": "dots",
+    "name": "Dots",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "happy",
+    "name": "Happy",
+    "sheets": [
+     "_f"
+    ]
+   }
+  ],
+  "brows": [
+   {
+    "id": "normal",
+    "name": "Normal",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "thick",
+    "name": "Thick",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "thin",
+    "name": "Thin",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "arched",
+    "name": "Arched",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "angry",
+    "name": "Angry",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "worried",
+    "name": "Worried",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "straight",
+    "name": "Straight",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "short",
+    "name": "Short",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "bushy",
+    "name": "Bushy",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "unibrow",
+    "name": "Unibrow",
+    "sheets": [
+     ""
+    ]
+   }
+  ],
+  "nose": [
+   {
+    "id": "button",
+    "name": "Button",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "small",
+    "name": "Small",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "round",
+    "name": "Round",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "wide",
+    "name": "Wide",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "long",
+    "name": "Long",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "pointy",
+    "name": "Pointy",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "hooked",
+    "name": "Hooked",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "line",
+    "name": "Line",
+    "sheets": [
+     ""
+    ]
+   }
+  ],
+  "mouth": [
+   {
+    "id": "smile",
+    "name": "Smile",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "grin",
+    "name": "Grin",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "open",
+    "name": "Laugh",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "smirk",
+    "name": "Smirk",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "neutral",
+    "name": "Neutral",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "serious",
+    "name": "Serious",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "lips",
+    "name": "Lips",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "gap",
+    "name": "Gap Tooth",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "o",
+    "name": "Oh",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "frown",
+    "name": "Frown",
+    "sheets": [
+     "_f"
+    ]
+   }
+  ],
+  "marks": [
+   {
+    "id": "none",
+    "name": "None",
+    "sheets": []
+   },
+   {
+    "id": "freckles",
+    "name": "Freckles",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "blush",
+    "name": "Blush",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "grease",
+    "name": "Grease",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "cheek_scar",
+    "name": "Cheek Scar",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "eye_scar",
+    "name": "Eye Scar",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "forehead_scar",
+    "name": "Brow Scar",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "bandage",
+    "name": "Bandage",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "mole",
+    "name": "Mole",
+    "sheets": [
+     "_f"
+    ]
+   },
+   {
+    "id": "beauty_mark",
+    "name": "Beauty Mark",
+    "sheets": [
+     "_f"
+    ]
+   }
+  ],
+  "facial_hair": [
+   {
+    "id": "none",
+    "name": "None",
+    "sheets": []
+   },
+   {
+    "id": "stubble",
+    "name": "Stubble",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "mustache",
+    "name": "Mustache",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "handlebar",
+    "name": "Handlebar",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "goatee",
+    "name": "Goatee",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "soul",
+    "name": "Soul Patch",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "chinstrap",
+    "name": "Chinstrap",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "full",
+    "name": "Full Beard",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "long",
+    "name": "Long Beard",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "sideburns",
+    "name": "Sideburns",
+    "sheets": [
+     ""
+    ]
+   }
+  ],
+  "hair": [
+   {
+    "id": "short",
+    "name": "Short",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "side_part",
+    "name": "Side Part",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "buzz",
+    "name": "Buzz Cut",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "spiky",
+    "name": "Spiky",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "messy",
+    "name": "Messy",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "slick",
+    "name": "Slicked Back",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "curly",
+    "name": "Curly",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "afro",
+    "name": "Afro",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "mohawk",
+    "name": "Mohawk",
+    "sheets": [
+     "",
+     "_a"
+    ]
+   },
+   {
+    "id": "mullet",
+    "name": "Mullet",
+    "sheets": [
+     "",
+     "_back"
+    ]
+   },
+   {
+    "id": "bob",
+    "name": "Bob",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "wavy",
+    "name": "Wavy",
+    "sheets": [
+     "",
+     "_back"
+    ]
+   },
+   {
+    "id": "long",
+    "name": "Long",
+    "sheets": [
+     "",
+     "_back"
+    ]
+   },
+   {
+    "id": "ponytail",
+    "name": "Ponytail",
+    "sheets": [
+     "",
+     "_back",
+     "_f"
+    ]
+   },
+   {
+    "id": "bun",
+    "name": "Bun",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "top_knot",
+    "name": "Top Knot",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "pigtails",
+    "name": "Pigtails",
+    "sheets": [
+     "",
+     "_back"
+    ]
+   },
+   {
+    "id": "braids",
+    "name": "Braids",
+    "sheets": [
+     "",
+     "_back"
+    ]
+   },
+   {
+    "id": "dreads",
+    "name": "Locs",
+    "sheets": [
+     "",
+     "_back"
+    ]
+   },
+   {
+    "id": "receding",
+    "name": "Receding",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "bald",
+    "name": "Bald",
+    "sheets": []
+   }
+  ],
+  "hat": [
+   {
+    "id": "none",
+    "name": "None",
+    "sheets": []
+   },
+   {
+    "id": "cap",
+    "name": "Ball Cap",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "backwards",
+    "name": "Backwards Cap",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "trucker",
+    "name": "Trucker Cap",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "beanie",
+    "name": "Beanie",
+    "sheets": [
+     "",
+     "_a"
+    ]
+   },
+   {
+    "id": "bucket",
+    "name": "Bucket Hat",
+    "sheets": [
+     "",
+     "_a"
+    ]
+   },
+   {
+    "id": "cowboy",
+    "name": "Cowboy Hat",
+    "sheets": [
+     "",
+     "_a"
+    ]
+   },
+   {
+    "id": "hardhat",
+    "name": "Hard Hat",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "welding",
+    "name": "Welding Cap",
+    "sheets": [
+     "",
+     "_a"
+    ]
+   },
+   {
+    "id": "bandana",
+    "name": "Bandana",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "headband",
+    "name": "Headband",
+    "sheets": [
+     "",
+     "_a"
+    ]
+   },
+   {
+    "id": "flatcap",
+    "name": "Flat Cap",
+    "sheets": [
+     "",
+     "_a"
+    ]
+   },
+   {
+    "id": "beret",
+    "name": "Beret",
+    "sheets": [
+     "",
+     "_a"
+    ]
+   }
+  ],
+  "glasses": [
+   {
+    "id": "none",
+    "name": "None",
+    "sheets": []
+   },
+   {
+    "id": "round",
+    "name": "Round",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "square",
+    "name": "Square",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "thin",
+    "name": "Thin",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "sunglasses",
+    "name": "Sunglasses",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "aviators",
+    "name": "Aviators",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "shades",
+    "name": "Shades",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "safety",
+    "name": "Safety",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   }
+  ],
+  "earrings": [
+   {
+    "id": "none",
+    "name": "None",
+    "sheets": []
+   },
+   {
+    "id": "studs",
+    "name": "Studs",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "hoops",
+    "name": "Hoops",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "dangles",
+    "name": "Dangles",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "double",
+    "name": "Double",
+    "sheets": [
+     ""
+    ]
+   }
+  ],
+  "top": [
+   {
+    "id": "tee",
+    "name": "T-Shirt",
+    "sheets": [
+     "",
+     "_sl"
+    ]
+   },
+   {
+    "id": "vtee",
+    "name": "V-Neck",
+    "sheets": [
+     "",
+     "_sl"
+    ]
+   },
+   {
+    "id": "tank",
+    "name": "Tank Top",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "longsleeve",
+    "name": "Long Sleeve",
+    "sheets": [
+     "",
+     "_sl"
+    ]
+   },
+   {
+    "id": "hoodie",
+    "name": "Hoodie",
+    "sheets": [
+     "",
+     "_a",
+     "_f",
+     "_sl"
+    ]
+   },
+   {
+    "id": "polo",
+    "name": "Polo",
+    "sheets": [
+     "",
+     "_a",
+     "_f",
+     "_sl"
+    ]
+   },
+   {
+    "id": "flannel",
+    "name": "Flannel",
+    "sheets": [
+     "",
+     "_a",
+     "_f",
+     "_sl",
+     "_sl_a"
+    ]
+   },
+   {
+    "id": "workshirt",
+    "name": "Work Shirt",
+    "sheets": [
+     "",
+     "_a",
+     "_f",
+     "_sl"
+    ]
+   },
+   {
+    "id": "dress",
+    "name": "Button-Up",
+    "sheets": [
+     "",
+     "_f",
+     "_sl"
+    ]
+   },
+   {
+    "id": "coveralls",
+    "name": "Coveralls",
+    "sheets": [
+     "",
+     "_a",
+     "_f",
+     "_sl",
+     "_sl_a"
+    ]
+   },
+   {
+    "id": "apron",
+    "name": "Shop Apron",
+    "sheets": [
+     "",
+     "_a",
+     "_sl"
+    ]
+   },
+   {
+    "id": "jacket",
+    "name": "Zip Jacket",
+    "sheets": [
+     "",
+     "_a",
+     "_f",
+     "_sl"
+    ]
+   },
+   {
+    "id": "leather",
+    "name": "Leather Jacket",
+    "sheets": [
+     "",
+     "_f",
+     "_sl"
+    ]
+   },
+   {
+    "id": "puffer",
+    "name": "Puffer",
+    "sheets": [
+     "",
+     "_f",
+     "_sl"
+    ]
+   },
+   {
+    "id": "vest",
+    "name": "Vest",
+    "sheets": [
+     "",
+     "_a",
+     "_sl"
+    ]
+   },
+   {
+    "id": "sweater",
+    "name": "Sweater",
+    "sheets": [
+     "",
+     "_a",
+     "_sl"
+    ]
+   },
+   {
+    "id": "jersey",
+    "name": "Jersey",
+    "sheets": [
+     "",
+     "_a",
+     "_sl",
+     "_sl_a"
+    ]
+   },
+   {
+    "id": "raglan",
+    "name": "Raglan",
+    "sheets": [
+     "",
+     "_a",
+     "_sl_a"
+    ]
+   }
+  ],
+  "bottom": [
+   {
+    "id": "jeans",
+    "name": "Jeans",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "work",
+    "name": "Work Pants",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "cargo",
+    "name": "Cargo Pants",
+    "sheets": [
+     "",
+     "_a"
+    ]
+   },
+   {
+    "id": "joggers",
+    "name": "Joggers",
+    "sheets": [
+     "",
+     "_a"
+    ]
+   },
+   {
+    "id": "slacks",
+    "name": "Slacks",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "ripped",
+    "name": "Ripped Jeans",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "cuffed",
+    "name": "Cuffed Jeans",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "shorts",
+    "name": "Shorts",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "cargo_shorts",
+    "name": "Cargo Shorts",
+    "sheets": [
+     "",
+     "_a"
+    ]
+   },
+   {
+    "id": "skirt",
+    "name": "Skirt",
+    "sheets": [
+     ""
+    ]
+   }
+  ],
+  "shoes": [
+   {
+    "id": "sneakers",
+    "name": "Sneakers",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "hightops",
+    "name": "High-Tops",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "running",
+    "name": "Runners",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "slipons",
+    "name": "Slip-Ons",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "boots",
+    "name": "Work Boots",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "steel",
+    "name": "Steel Toes",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "cowboy",
+    "name": "Cowboy Boots",
+    "sheets": [
+     "",
+     "_a",
+     "_f"
+    ]
+   },
+   {
+    "id": "dress",
+    "name": "Dress Shoes",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   }
+  ],
+  "gloves": [
+   {
+    "id": "none",
+    "name": "None",
+    "sheets": []
+   },
+   {
+    "id": "work",
+    "name": "Work Gloves",
+    "sheets": [
+     ""
+    ]
+   },
+   {
+    "id": "mechanic",
+    "name": "Mechanic",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "latex",
+    "name": "Nitrile",
+    "sheets": [
+     "",
+     "_f"
+    ]
+   },
+   {
+    "id": "fingerless",
+    "name": "Fingerless",
+    "sheets": [
+     ""
+    ]
+   }
+  ]
+ }
+}

@@ -5,13 +5,14 @@ config_version=5
 [application]
 
 config/name="Reggie's Retail and Repair"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/ui/title_screen.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 
 [autoload]
 
 EventBus="*res://scripts/autoload/event_bus.gd"
 GameState="*res://scripts/autoload/game_state.gd"
+Screens="*res://scripts/autoload/screens.gd"
 
 [display]
 
@@ -20,6 +21,10 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
 
 [layer_names]
 
