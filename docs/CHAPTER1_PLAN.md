@@ -63,6 +63,8 @@ Ids: `socket` (pick the right socket, unbolt), `drain_fill` (drain old fluid, fi
 `pry` (wedge and pop clips: grilles, badges, panels), `wire` (match wire colors: sensors, neon, VIN plates),
 `inspect` (tap the problem spots on a car: diagnosis for quotes).
 Until the mini-game part lands, `play()` returns a success after a short wait so others can test.
+Tests: set `MiniGames.auto = true` and every mini-game plays itself (`auto_solve(quality)`), so
+automated tests can run whole jobs and missions.
 
 ### Locations (`scripts/game/locations.gd`)
 `reggies_shop`, `junkyard`, `luckys`, `vega_garage`, plus `home` (sleep only).

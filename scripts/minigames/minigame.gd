@@ -21,6 +21,13 @@ func start(_params: Dictionary) -> void:
 	pass
 
 
+## Tests only: play the mini-game by itself at this quality (0..1), going through the same
+## steps a player would (so bugs in the steps still show up), then finish().
+## Subclasses should override this; the default just finishes.
+func auto_solve(quality: float = 1.0) -> void:
+	finish(true, quality, 0.0)
+
+
 ## End the mini-game. Safe to call more than once (only the first call counts).
 func finish(ok: bool, score: float = 1.0, noise: float = 0.0) -> void:
 	if _done:

@@ -10,6 +10,10 @@ extends RefCounted
 
 const IDS := ["socket", "drain_fill", "swap", "tire_patch", "pry", "wire", "inspect"]
 
+## Tests set this: every mini-game plays itself (auto_solve) at auto_quality.
+static var auto := false
+static var auto_quality := 0.9
+
 ## Common params every mini-game understands:
 ##   title: String      heading, e.g. "Unbolt the exhaust"
 ##   difficulty: 0..1   0 = first-time easy, 1 = hard (night finale)
@@ -32,13 +36,15 @@ static func play(from: Node, id: String, params: Dictionary = {}) -> Dictionary:
 		layer.add_child(game)
 		await tree.process_frame
 		game.start(params)
+		if auto:
+			game.auto_solve.call_deferred(auto_quality)
 		result = await game.finished
 		if is_instance_valid(game):
 			game.queue_free()
 	else:
 		push_warning("MiniGames: '%s' isn't built yet, using a stand-in" % id)
 		await tree.create_timer(0.4).timeout
-		result = {"ok": true, "score": 0.8, "noise": 0.0}
+		result = {"ok": true, "score": auto_quality if auto else 0.8, "noise": 0.0}
 	Clock.release("minigame")
 	GameState.unlock_input("minigame")
 	return result
