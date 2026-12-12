@@ -1,0 +1,116 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/maps/reggies_shop_floor.png" id="1_map"]
+[ext_resource type="Script" path="res://scripts/world/walk_area.gd" id="2_walk"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/world/tap_controller.gd" id="4_tap"]
+[ext_resource type="PackedScene" path="res://scenes/world/tap_marker.tscn" id="5_marker"]
+[ext_resource type="Script" path="res://scripts/camera/game_camera.gd" id="6_cam"]
+[ext_resource type="PackedScene" path="res://scenes/world/trash_pile.tscn" id="7_trash"]
+[ext_resource type="Texture2D" path="res://assets/maps/reggies_shop_garage_front_wall.png" id="8_wall"]
+[ext_resource type="Texture2D" path="res://assets/maps/reggies_shop_bay_frames.png" id="11_frames"]
+[ext_resource type="Texture2D" path="res://assets/maps/reggies_shop_office_front_wall.png" id="12_owall"]
+[ext_resource type="Texture2D" path="res://assets/maps/reggies_shop_office_door_frame.png" id="13_oframe"]
+[ext_resource type="Script" path="res://scripts/world/wall_occluder.gd" id="9_occ"]
+[ext_resource type="Texture2D" path="res://assets/maps/reggies_shop_office_door_stub.png" id="10_stub"]
+
+[node name="ReggiesShop" type="Node2D"]
+
+[node name="Map" type="Sprite2D" parent="."]
+texture = ExtResource("1_map")
+centered = false
+
+[node name="WalkArea" type="NavigationRegion2D" parent="."]
+script = ExtResource("2_walk")
+
+[node name="Garage" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(252, 205, 792, 205, 792, 335, 670, 335, 670, 630, 210, 630)
+
+[node name="Office" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(718, 405, 838, 405, 841, 630, 720, 630)
+
+[node name="OfficeInnerDoor" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 1, 0.4, 0.35)
+polygon = PackedVector2Array(660, 516, 726, 516, 726, 538, 660, 538)
+
+[node name="OfficeFrontDoor" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 1, 0.4, 0.35)
+polygon = PackedVector2Array(774, 520, 805, 520, 805, 668, 774, 668)
+
+[node name="Bay1" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 1, 0.4, 0.35)
+polygon = PackedVector2Array(282, 520, 394, 520, 394, 668, 282, 668)
+
+[node name="Bay2" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 1, 0.4, 0.35)
+polygon = PackedVector2Array(522, 520, 634, 520, 634, 668, 522, 668)
+
+[node name="Lot" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(112, 660, 890, 660, 893, 190, 1282, 190, 1342, 755, 1075, 755, 1075, 893, 160, 893, 108, 805)
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="Actors" instance=ExtResource("3_player")]
+position = Vector2(470, 760)
+
+[node name="GarageFrontWall" type="Sprite2D" parent="Actors"]
+position = Vector2(140, 652)
+texture = ExtResource("8_wall")
+centered = false
+offset = Vector2(0, -128)
+script = ExtResource("9_occ")
+fade_group = "garage"
+
+[node name="BayFrames" type="Sprite2D" parent="Actors"]
+position = Vector2(255, 652)
+texture = ExtResource("11_frames")
+centered = false
+offset = Vector2(0, -128)
+script = ExtResource("9_occ")
+fade_group = "garage"
+faded_alpha = 0.3
+
+[node name="OfficeFrontWall" type="Sprite2D" parent="Actors"]
+position = Vector2(686, 652)
+texture = ExtResource("12_owall")
+centered = false
+offset = Vector2(0, -128)
+script = ExtResource("9_occ")
+fade_group = "office"
+
+[node name="OfficeDoorFrame" type="Sprite2D" parent="Actors"]
+position = Vector2(757, 652)
+texture = ExtResource("13_oframe")
+centered = false
+offset = Vector2(0, -96)
+script = ExtResource("9_occ")
+fade_group = "office"
+faded_alpha = 0.3
+
+[node name="OfficeDoorStub" type="Sprite2D" parent="Actors"]
+position = Vector2(684, 536)
+texture = ExtResource("10_stub")
+centered = false
+offset = Vector2(0, -77)
+script = ExtResource("9_occ")
+fade_group = "side_door"
+
+[node name="TrashPile" parent="Actors" instance=ExtResource("7_trash")]
+position = Vector2(1040, 420)
+
+[node name="TapController" type="Node2D" parent="."]
+script = ExtResource("4_tap")
+player_path = NodePath("../Actors/Player")
+marker_scene = ExtResource("5_marker")
+
+[node name="GameCamera" type="Camera2D" parent="."]
+zoom = Vector2(2, 2)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+script = ExtResource("6_cam")
+follow_path = NodePath("../Actors/Player")
+bounds_sprite_path = NodePath("../Map")

@@ -1,0 +1,10 @@
+# Normalize line endings so Windows and Mac/Linux don't fight over every file.
+* text=auto eol=lf
+
+# Art and audio are binary: never try to merge them.
+*.png binary
+*.webp binary
+*.jpg binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
