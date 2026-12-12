@@ -187,6 +187,8 @@ func skip() -> void:
 	skipping = true
 	_skip_button.visible = false
 	_dialogue.hide_box()
+	Audio.stop_speaking()
+	Audio.stop_all_loops()
 	for tw in _tweens:
 		if tw.is_valid():
 			tw.custom_step(1000.0)
@@ -221,6 +223,9 @@ func spawn(id: String, cast_id: String, at: Vector2, facing := "down", size := 1
 	actors_parent.add_child(a)
 	actors[id] = a
 	face(id, facing)
+	if a.rig:
+		a.rig.step_sound = Cast.step_sound(cast_id)
+		a.rig.step_volume_db = -9.0 if cast_id in ["player", "kid"] else -13.0
 	return a
 
 
@@ -345,9 +350,19 @@ func say(who: String, text: String, speaker_label := "") -> void:
 	var name := speaker_label if speaker_label != "" else (Cast.display_name(who) if who != "" else "")
 	var look: CharacterAppearance = _look_of(who) if who != "" else null
 	_dialogue.show_line(name, look, Cast.fill(text))
+	Audio.speak(_voice_of(who), Cast.fill(text), text)
 	await _block(_dialogue.line_done)
+	Audio.stop_speaking()
 	if not skipping:
 		_dialogue.hide_box()
+
+
+## Which voice a line uses: the cast id behind an actor ("me" -> "player").
+func _voice_of(who: String) -> String:
+	var n := actor(who)
+	if n is StoryActor:
+		return (n as StoryActor).cast_id
+	return who
 
 
 func _look_of(id: String) -> CharacterAppearance:
@@ -366,6 +381,7 @@ func hide_dialogue() -> void:
 func bark(who: String, text: String, seconds := -1.0) -> void:
 	_bark_portrait.show_look(Cast.look(who))
 	_bark_text.text = "%s: %s" % [Cast.display_name(who), Cast.fill(text)]
+	Audio.speak(who, Cast.fill(text), text)
 	if seconds < 0.0:
 		seconds = clampf(text.length() / 16.0, 2.5, 6.0)
 	await get_tree().process_frame
@@ -414,6 +430,17 @@ func fade_in(seconds := 0.6) -> void:
 
 
 ## Big text in the middle of the screen for a moment ("Chapter 1", a place name...).
+## A sound effect that's part of the scene (not played while skipping).
+func sfx(name: String, volume_db := 0.0, pitch_jitter := 0.04) -> void:
+	if not skipping:
+		Audio.play(name, volume_db, pitch_jitter)
+
+
+## The background loop for this place (always set, even when skipping, so it's right afterwards).
+func ambience(name: String, volume_db := 0.0) -> void:
+	Audio.ambience(name, volume_db)
+
+
 func caption(text: String, seconds := 2.0, small := "") -> void:
 	_caption.text = text
 	if small != "":
@@ -517,6 +544,8 @@ func toast(text: String, seconds := 2.4) -> void:
 		_toast_label.add_theme_constant_override("outline_size", 0)
 		_toast.add_child(_toast_label)
 	_toast_label.text = Cast.fill(text)
+	if not skipping:
+		Audio.play("got_item" if text.begins_with("Got") else "toast", -4.0, 0.0)
 	_toast.modulate.a = 0.0
 	await get_tree().process_frame
 	_toast.size = _toast.get_combined_minimum_size()

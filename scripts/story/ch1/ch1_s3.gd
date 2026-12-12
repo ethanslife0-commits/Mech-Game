@@ -17,6 +17,7 @@ func setup_stage(stage: Node) -> void:
 
 func play(d: Director) -> void:
 	d.spawn("player", "player", Vector2(1080, F), "down", S)
+	d.ambience("loop_apartment", -2.0)
 	d.cam(Vector2(960, 540), 0.6667)
 	await d.fade_in(0.8)
 	await d.wait(1.0)
@@ -25,6 +26,7 @@ func play(d: Director) -> void:
 	var phone := st.prop("phone")
 	await d.cam(Vector2(1020, 640), 1.2, 1.0)
 	for i in 3:
+		d.sfx("phone_buzz", -2.0, 0.0)
 		for k in 3:
 			await d.animate(phone, "position:x", 1016.0, 0.04)
 			await d.animate(phone, "position:x", 1004.0, 0.04)
@@ -51,6 +53,7 @@ func play(d: Director) -> void:
 	await d.say("reggie", "Tomorrow, kid. Don't be late. I'm old. I could go any minute.")
 	await d.say("player", "That's not funny.")
 	await d.say("reggie", "It's a little funny.")
+	d.sfx("phone_hangup", -2.0, 0.0)
 	await d.say("", "(Click.)")
 	d.phone_end()
 	await d.wait(0.8)

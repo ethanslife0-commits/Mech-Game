@@ -14,6 +14,7 @@ func play(d: Director) -> void:
 	await d.fade_in(0.8)
 
 	if not GameState.has_flag("ch1_named_shop"):
+		d.sfx("check_slap", 0.0)
 		await d.say("", "(Rob slaps a check for $5,000 on the desk.)")
 		d.shake(4.0, 0.2)
 		await d.say("rob", "Five thousand dollars. Pays off the bank, and the shop goes in your name.")
@@ -22,6 +23,7 @@ func play(d: Director) -> void:
 		await d.say("reggie", "He means it. He'll haunt you.")
 		await d.say("rob", "You pay me back when the shop's making money. Deal?")
 		await d.say("player", "Deal.")
+		d.sfx("paper", -4.0)
 		await d.say("reggie", "(signing) There. She's yours now. Name her whatever you want. I won't cry. (pause) Much.")
 
 		# Name Your Shop (can't be skipped).

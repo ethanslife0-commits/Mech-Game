@@ -17,6 +17,10 @@ const ART_SCALE := 0.5
 const FEET_FROM_BOTTOM := 3.0
 
 @export var walk_fps: float = 8.0
+## Footstep sounds while walking. "" = silent, "step" = shoes, "cane" = shoes and a cane.
+@export var step_sound: String = "step"
+## How loud this character's steps are (the player is louder than people in the background).
+@export var step_volume_db: float = -14.0
 
 var facing: Facing = Facing.DOWN
 var walking: bool = false
@@ -108,6 +112,9 @@ func _process(delta: float) -> void:
 		_frame_time -= step
 		_walk_frame = (_walk_frame + 1) % 4
 		_update_frames()
+		# Frames 1 and 3 are where a foot lands.
+		if step_sound != "" and _walk_frame % 2 == 1 and is_visible_in_tree():
+			Audio.footstep(step_volume_db, step_sound)
 
 
 func _update_frames() -> void:

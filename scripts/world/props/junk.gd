@@ -22,6 +22,13 @@ func _ready() -> void:
 func take() -> void:
 	enabled = false
 	GameState.set_flag("clean:" + save_id)
+	match kind:
+		"tire":
+			Audio.play("tire_pickup", -2.0)
+		"cobweb":
+			Audio.play("sweep", -3.0, 0.1)
+		_:
+			Audio.play("trash_pickup", -2.0, 0.1)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(self, "scale", Vector2(0.2, 0.2), 0.18)
 	tw.tween_property(self, "modulate:a", 0.0, 0.18)

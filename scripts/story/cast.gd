@@ -87,6 +87,11 @@ static func look(id: String) -> CharacterAppearance:
 	return a
 
 
+## Footstep sound for a character: Reggie walks with a cane now.
+static func step_sound(id: String) -> String:
+	return "cane" if id == "reggie" else "step"
+
+
 static func display_name(id: String) -> String:
 	if id == "player":
 		return GameState.player_name if GameState.player_name != "" else "You"

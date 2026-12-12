@@ -11,6 +11,7 @@ func _ready() -> void:
 
 
 func bump() -> void:
+	Audio.play("trash_drop" if accepts.has("trash") else "tire_drop", -1.0)
 	var tw := create_tween()
 	tw.tween_property(self, "scale", Vector2(1.06, 0.94), 0.07)
 	tw.tween_property(self, "scale", Vector2.ONE, 0.12)

@@ -21,6 +21,7 @@ func _ready() -> void:
 	add_to_group("player")
 	agent.navigation_finished.connect(_on_navigation_finished)
 	rig.apply_appearance(GameState.player_appearance)
+	rig.step_volume_db = -9.0
 
 
 ## Walk to a point. The point is snapped to the nearest walkable spot.

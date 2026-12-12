@@ -7,6 +7,7 @@ extends StoryScene
 func play(d: Director) -> void:
 	d.place("player", Vector2(24, 955), "right")
 	var reggie := Ch1.reggie_in_chair(d)
+	d.ambience("loop_street", -4.0)
 	d.cam(Vector2(760, 640), 1.25)
 	await d.fade_in(0.9)
 	await d.wait(1.0)
@@ -34,6 +35,7 @@ func play(d: Director) -> void:
 	# Awkward. Then Reggie pulls him into a hug.
 	await d.walk("reggie", [Vector2(366, 797)], 30.0)
 	d.face("reggie", "left")
+	d.sfx("hug", -4.0)
 	for n in [reggie, d.actor("player")]:
 		d.animate(n, "scale", Vector2(1.06, 0.95), 0.25, false)
 	await d.wait(1.2)
@@ -54,13 +56,19 @@ func play(d: Director) -> void:
 	thump.tween_property(car, "scale", Vector2.ONE, 0.18)
 	d.face("reggie", "down")
 	d.face("player", "down")
+	d.sfx("car_arrive", 0.0, 0.0)
 	await d.animate(car, "position", Ch1.ROB_CAR_PARKED + Vector2(0, 4), 2.0)
+	if not d.skipping:
+		Audio.loop_start("car_music", "loop_car_music", -6.0)
+	d.sfx("car_bump", -2.0)
 	await d.animate(car, "rotation", -0.09, 0.35)
 	d.shake(3.0, 0.4)
 	await d.say("", "(Rob's car pulls in, music blasting.)")
 	await d.say("reggie", "And here comes trouble.")
 	thump.kill()
+	Audio.loop_stop("car_music")
 	car.scale = Vector2.ONE
+	d.sfx("car_door", -2.0)
 
 	# Rob steps out in sunglasses and a loud shirt.
 	d.spawn("rob", "rob", Vector2(760, 1000), "up")

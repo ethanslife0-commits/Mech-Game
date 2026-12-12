@@ -64,6 +64,7 @@ func _ready() -> void:
 	spacer.custom_minimum_size = Vector2(0, 20)
 	col.add_child(spacer)
 	_answer = UIStyle.button("Answer", Color("2ecc71"), 38)
+	_answer.set_meta("click_sound", "phone_answer")
 	_answer.custom_minimum_size = Vector2(260, 100)
 	_answer.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_answer.pressed.connect(_on_answer)
@@ -106,6 +107,7 @@ func ring(caller_name: String, look: CharacterAppearance) -> void:
 	_ring_tween.tween_property(_card, "rotation", -0.04, 0.12)
 	_ring_tween.tween_property(_card, "rotation", 0.0, 0.06)
 	_ring_tween.tween_interval(0.7)
+	Audio.loop_start("phone_ring", "phone_ring", -3.0)
 
 
 func start_call(caller_name: String, look: CharacterAppearance) -> void:
@@ -133,6 +135,7 @@ func _stop_ring() -> void:
 	if _ring_tween:
 		_ring_tween.kill()
 		_ring_tween = null
+	Audio.loop_stop("phone_ring")
 	_card.rotation = 0.0
 	_ring_layer.visible = false
 

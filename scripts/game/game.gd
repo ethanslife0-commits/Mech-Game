@@ -23,6 +23,7 @@ func _ready() -> void:
 	director.setup(level.get_node("GameCamera"), level.get_node("Actors"), ui)
 	director.host = self
 	director.add("player", player)
+	Audio.ambience("loop_street", -6.0)
 	_build_hud()
 	play_story_step.call_deferred()
 
@@ -92,13 +93,65 @@ func _build_hud() -> void:
 	var resume := UIStyle.button("Resume")
 	resume.pressed.connect(_close_pause)
 	box.add_child(resume)
+	_add_sound_settings(box)
 	var quit := UIStyle.button("Save & Quit to Title", UIStyle.CREAM)
 	quit.pressed.connect(_quit_to_title)
 	box.add_child(quit)
 
 
+## Volume sliders and voice options (saved for every save game).
+func _add_sound_settings(box: VBoxContainer) -> void:
+	for row in [["Sounds", "SFX"], ["Background", "Ambience"], ["Voices", "Voice"]]:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 16)
+		var l := UIStyle.label(row[0], 28)
+		l.custom_minimum_size = Vector2(190, 0)
+		h.add_child(l)
+		var s := HSlider.new()
+		s.min_value = 0.0
+		s.max_value = 1.0
+		s.step = 0.05
+		s.value = Audio.volumes[row[1]]
+		s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		s.custom_minimum_size = Vector2(0, 48)
+		s.value_changed.connect(_on_volume.bind(row[1]))
+		h.add_child(s)
+		box.add_child(h)
+	var h2 := HBoxContainer.new()
+	h2.add_theme_constant_override("separation", 16)
+	var talk := UIStyle.button("Voices: On" if Audio.voices_on else "Voices: Off", UIStyle.CREAM, 28)
+	talk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	talk.pressed.connect(_toggle_voices.bind(talk))
+	h2.add_child(talk)
+	var mine := UIStyle.button("You: " + Audio.PLAYER_VOICES[Audio.player_voice].label, UIStyle.CREAM, 28)
+	mine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mine.pressed.connect(_next_player_voice.bind(mine))
+	h2.add_child(mine)
+	box.add_child(h2)
+
+
+func _on_volume(value: float, bus: String) -> void:
+	Audio.set_volume(bus, value)
+	if bus == "SFX":
+		Audio.play("ui_tap", -4.0, 0.0)
+
+
+func _toggle_voices(b: Button) -> void:
+	Audio.set_voices_on(not Audio.voices_on)
+	b.text = "Voices: On" if Audio.voices_on else "Voices: Off"
+
+
+## Cycle through the voices for your character, and play a sample.
+func _next_player_voice(b: Button) -> void:
+	Audio.set_player_voice(Audio.player_voice + 1)
+	b.text = "You: " + Audio.PLAYER_VOICES[Audio.player_voice].label
+	Audio.speak("player", "Hey. This is what I sound like.")
+
+
 func _open_pause() -> void:
 	_pause.visible = true
+	Audio.stop_speaking()
 	GameState.lock_input("pause")
 	get_tree().paused = true
 	_pause.process_mode = Node.PROCESS_MODE_ALWAYS

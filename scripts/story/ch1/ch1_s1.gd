@@ -24,6 +24,8 @@ func setup_stage(stage: Node) -> void:
 func play(d: Director) -> void:
 	var kid := d.spawn("kid", "kid", Vector2(1790, F), "left", K)
 	d.cam(Vector2(1300, 560), 0.6667)
+	d.ambience("loop_shop", -4.0)
+	d.sfx("whoosh", -6.0)
 	await d.caption("Back Then", 1.6)
 	await d.cam(Vector2(1520, 690), 0.95, 2.2)
 
@@ -33,9 +35,11 @@ func play(d: Director) -> void:
 	await d.walk("kid", [Vector2(1580, F)], 90.0)
 	d.face("kid", "left")
 	kid.hold(load("res://assets/story/tool_10mm.png"), Vector2(-10, -26), 1.0 / K)
+	d.sfx("wrench_clink", -3.0)
 	await d.say("kid", "(hands one over)")
 	await d.say("reggie_young", "That's a 10mm. The other one.")
 	kid.hold(load("res://assets/story/screwdriver.png"), Vector2(-10, -26), 1.0 / K)
+	d.sfx("wrench_clink", -5.0, 0.15)
 	await d.say("kid", "(hands over another)")
 	await d.say("reggie_young", "...That's a screwdriver, kid.")
 	kid.hold(null)
@@ -43,6 +47,7 @@ func play(d: Director) -> void:
 	# Reggie rolls out, grinning.
 	await d.say("", "(Reggie rolls out from under the car, grinning.)")
 	d.animate(st.prop("arm"), "scale:y", 0.0, 0.2, false)
+	d.sfx("creeper_roll", -2.0)
 	await d.animate(st.prop("legs"), "position:x", 1760.0, 0.5)
 	st.remove_prop("legs")
 	d.spawn("reggie", "reggie_young", Vector2(1720, F), "left", S)
@@ -60,6 +65,7 @@ func play(d: Director) -> void:
 	kid.hold(load("res://assets/story/tool_916.png"), Vector2(-12, -24), 1.0 / K)
 	await d.cam(Vector2(1360, 720), 1.15, 0.8)
 	await d.say("", "(The kid tightens the lug nut with Reggie's hands over his.)")
+	d.sfx("ratchet", -2.0)
 	for i in 3:
 		await d.animate(kid, "rotation", -0.05, 0.12)
 		await d.animate(kid, "rotation", 0.0, 0.12)
@@ -82,6 +88,7 @@ func play(d: Director) -> void:
 	# His first paycheck.
 	d.face("kid", "right")
 	await d.say("", "(Reggie slides a dollar across the counter.)")
+	d.sfx("paper", -6.0)
 	await d.animate(st.prop("dollar"), "position:x", 2320.0, 0.6)
 	await d.say("reggie_young", "Your first paycheck. Don't spend it all in one place.")
 	st.remove_prop("dollar")
@@ -93,6 +100,7 @@ func play(d: Director) -> void:
 	await d.say("reggie_young", "(laughs) Forever's a long time. Let's start with Tuesday.")
 
 	# Pull back to the sign. The colors drain, the paint peels, a letter falls.
+	d.ambience("")
 	await d.fade_out(0.6)
 	d.remove("kid")
 	d.remove("reggie")
@@ -110,8 +118,10 @@ func play(d: Director) -> void:
 	d.animate(faded, "modulate:a", 1.0, 3.0, false)
 	for l in letters:
 		d.animate(l, "modulate", Color(0.75, 0.7, 0.68), 3.0, false)
+	d.sfx("flashback_drain", -3.0, 0.0)
 	await st.set_drain(0.85, 3.0)
 	if not d.skipping:
+		d.sfx("sign_letter", -1.0, 0.0)
 		await st.drop_letter(letters[11])
 	await d.wait(1.0)
 	await d.fade_out(1.2)

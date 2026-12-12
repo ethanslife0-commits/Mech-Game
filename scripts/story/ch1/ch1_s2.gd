@@ -19,13 +19,17 @@ func setup_stage(stage: Node) -> void:
 
 func play(d: Director) -> void:
 	await d.fade_out(0.0)
+	d.ambience("")
+	d.sfx("chapter_sting", -3.0, 0.0)
 	await d.caption("Chapter 1: Okahara", 2.4, "Reggie's Retail and Repair")
 	var me := d.spawn("player", "player", Vector2(1040, F), "up", S)
 	me.hold(load("res://assets/story/tool_916.png"), Vector2(8, -34), 1.0 / S)
 	d.spawn("boss", "boss", Vector2(2250, F - 30), "left", S * 0.95)
 	d.cam(Vector2(1100, 560), 0.6667)
+	d.ambience("loop_shop", -4.0)
 	await d.fade_in(0.8)
 	await d.caption("Today", 1.4)
+	d.sfx("ratchet", -4.0)
 	for i in 2:
 		await d.animate(me, "position:x", 1050.0, 0.15)
 		await d.animate(me, "position:x", 1040.0, 0.15)
@@ -63,6 +67,7 @@ func play(d: Director) -> void:
 	st.remove_prop("logo")
 	st.set_backdrop("street")
 	st.set_rain(true)
+	d.ambience("loop_rain", -2.0)
 	st.set_tint(Color(0.8, 0.84, 0.94))
 	st.add_text("shop1", "CARTER FALLS TIRE & LUBE", Rect2(300, 160, 700, 110), 50, Color("2c3e70"))
 	st.add_text("shop2", "QUICKFIX AUTO", Rect2(1450, 160, 700, 110), 60, Color("7a1f1f"))

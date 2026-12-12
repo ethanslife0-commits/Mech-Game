@@ -21,6 +21,7 @@ func is_clear() -> bool:
 ## One dig. Returns true when this tap cleared it.
 func dig() -> bool:
 	_taps += 1
+	Audio.play("dig", -2.0, 0.08)
 	var tw := create_tween()
 	tw.tween_property(sprite, "position:x", sprite.position.x + 3, 0.05)
 	tw.tween_property(sprite, "position:x", sprite.position.x - 3, 0.05)

@@ -22,6 +22,7 @@ func _ready() -> void:
 	theme = UIStyle.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build_background()
+	Audio.ambience("loop_shop", -8.0)
 	_build_press()
 	_build_menu()
 	_build_confirm()

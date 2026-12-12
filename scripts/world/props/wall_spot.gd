@@ -51,6 +51,7 @@ func _on_interact(_by: Node) -> void:
 func hang(item_id: String) -> void:
 	GameState.set_flag("decor:" + spot_id, item_id)
 	GameState.remove_item(item_id)
+	Audio.play("hang_frame", -2.0)
 	set_waiting(false)
 	_refresh()
 	picture.scale = Vector2(1.4, 1.4)

@@ -22,6 +22,9 @@ var _shown_chars := 0.0
 var _open := false
 
 
+var _blips := false
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -118,6 +121,7 @@ func show_line(who_name: String, look: CharacterAppearance, text: String) -> voi
 	else:
 		_text.text = _escape(text)
 	_text.visible_characters = 0
+	_blips = not is_action and not Audio.can_speak()
 	_shown_chars = 0.0
 	_typing = true
 	_arrow.visible = false
@@ -138,7 +142,11 @@ func _process(delta: float) -> void:
 		return
 	if _typing:
 		_shown_chars += delta * CHARS_PER_SEC
+		var before := _text.visible_characters
 		_text.visible_characters = int(_shown_chars)
+		# Little typing blips when voices are off.
+		if _blips and _text.visible_characters / 3 != before / 3:
+			Audio.play("blip", -20.0, 0.12)
 		if _text.visible_characters >= _text.get_total_character_count():
 			_finish_typing()
 	else:

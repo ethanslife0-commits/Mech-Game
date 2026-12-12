@@ -10,6 +10,7 @@ func play(d: Director) -> void:
 	d.spawn("reggie", "reggie", Vector2(380, 560), "up")
 	d.spawn("rob", "rob", Vector2(300, 630), "up")
 	d.cam(Vector2(360, 520), 2.6)
+	d.ambience("loop_shop", -6.0)
 	await d.fade_in(0.8)
 
 	await d.walk("reggie", [Vector2(420, 460)], 45.0)
@@ -54,7 +55,9 @@ func play(d: Director) -> void:
 ## Reggie taps something with his cane.
 func _tap_cane(d: Director) -> void:
 	var r := d.actor("reggie")
+	d.sfx("cane_tap", -2.0)
 	await d.animate(r, "rotation", 0.08, 0.15)
 	await d.animate(r, "rotation", 0.0, 0.12)
+	d.sfx("cane_tap", -2.0)
 	await d.animate(r, "rotation", 0.08, 0.12)
 	await d.animate(r, "rotation", 0.0, 0.12)
