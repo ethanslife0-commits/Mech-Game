@@ -45,12 +45,18 @@ var workbench: Workbench
 var dumpster: Dropoff
 var tire_stack: Dropoff
 var cert_spot: WallSpot
+## The second certificate (the lease, end of Chapter 1) hangs next to the first.
+var cert_spot2: WallSpot
 var sign_label: ShopSign
 var chair: Sprite2D
 var truck: Truck
 ## Bay 1's roll-up door: half open and dented, then closed once repaired, then gone (rolled up)
 ## once the shop opens (Scene 11).
 var bay1_door: WallOccluder
+## The little OPEN / CLOSED sign by the office door (once the shop has opened).
+var open_sign: OpenSign
+## The boards over Bay 2 (until Rob opens it in Scene 17).
+var bay2_boards: WallOccluder
 
 
 func _ready() -> void:
@@ -114,27 +120,12 @@ func _ready() -> void:
 	_floor_sprite("res://assets/props/office_chair.png", Vector2(778, 440), actors)
 	_floor_sprite("res://assets/props/desk.png", Vector2(775, 482), actors)
 
-	cert_spot = WallSpot.new()
-	cert_spot.name = "CertificateSpot"
-	cert_spot.spot_id = "office_wall_1"
-	cert_spot.display_name = "Office wall"
-	cert_spot.position = Vector2(806, 398)
-	var cs := CollisionShape2D.new()
-	var cr := RectangleShape2D.new()
-	cr.size = Vector2(44, 40)
-	cs.shape = cr
-	cs.position = Vector2(0, -14)
-	cert_spot.add_child(cs)
-	var cp := Marker2D.new()
-	cp.name = "InteractPoint"
-	cp.position = Vector2(0, 30)
-	cert_spot.add_child(cp)
-	add_child(cert_spot)
-	cert_spot.set_waiting(false)
+	cert_spot = _wall_spot("CertificateSpot", "office_wall_1", Vector2(806, 398), ["certificate"])
+	cert_spot2 = _wall_spot("CertificateSpot2", "office_wall_2", Vector2(838, 398), ["certificate2"])
 
 	bay1_door = _bay_door("Bay1Door", "res://assets/props/bay_door_half.png", 275, true)
 	refresh_bay1()
-	_bay_door("Bay2Boards", "res://assets/props/bay_door_boarded.png", 515, not GameState.has_flag("bay2_open"))
+	bay2_boards = _bay_door("Bay2Boards", "res://assets/props/bay_door_boarded.png", 515, not GameState.has_flag("bay2_open"))
 
 	chair = _floor_sprite("res://assets/props/lawn_chair.png", Vector2(1040, 958), actors)
 
@@ -142,6 +133,11 @@ func _ready() -> void:
 	sign_label.position = Vector2(1138, 792)
 	sign_label.size = Vector2(200, 56)
 	add_child(sign_label)
+
+	open_sign = OpenSign.new()
+	open_sign.name = "OpenSign"
+	open_sign.position = Vector2(742, 628)
+	add_child(open_sign)
 
 	truck = Truck.new()
 	truck.name = "Truck"
@@ -165,6 +161,28 @@ func refresh_bay1() -> void:
 			bay1_door.modulate = Color(1.15, 1.15, 1.2)
 	else:
 		bay1_door.visible = true
+
+
+func _wall_spot(node_name: String, id: String, at: Vector2, items: Array[String]) -> WallSpot:
+	var spot := WallSpot.new()
+	spot.name = node_name
+	spot.spot_id = id
+	spot.accepts_items = items
+	spot.display_name = "Office wall"
+	spot.position = at
+	var cs := CollisionShape2D.new()
+	var cr := RectangleShape2D.new()
+	cr.size = Vector2(30, 40)
+	cs.shape = cr
+	cs.position = Vector2(0, -14)
+	spot.add_child(cs)
+	var cp := Marker2D.new()
+	cp.name = "InteractPoint"
+	cp.position = Vector2(0, 30)
+	spot.add_child(cp)
+	add_child(spot)
+	spot.set_waiting(false)
+	return spot
 
 
 ## The junk still lying around (not cleared yet).

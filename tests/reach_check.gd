@@ -3,7 +3,7 @@ extends Node
 
 func _ready() -> void:
 	GameState.saving_enabled = false
-	GameState.story_step = "ch1_s8"
+	GameState.story_step = "ch1_end"
 	var level: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(level)
 	var area := level.get_node("Level/WalkArea") as WalkArea

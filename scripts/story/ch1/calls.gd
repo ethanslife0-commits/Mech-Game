@@ -2,6 +2,7 @@ extends RefCounted
 ## Chapter 1 phone calls that play between goals (see Story.CALLS for when).
 ## Lines are from the Story Dialogue tab, word for word.
 ## "then" = a function below that runs after the call (e.g. adds a part request).
+## A call with more going on has its own scene instead (ch1_call_spotted.gd).
 
 const CALLS := {
 	"call_radiator": {"who": "rob", "lines": [
@@ -21,9 +22,6 @@ const CALLS := {
 	]},
 	"call_tire_machine": {"who": "rob", "lines": [
 		["rob", "The tire machine is a money printer, I'm telling you. Buy the tire machine."],
-	]},
-	"call_spotted": {"who": "dante", "lines": [
-		["dante", "Heard you got spotted. That's heat. Lay low a few days. Do clean work. Let it cool off."],
 	]},
 }
 

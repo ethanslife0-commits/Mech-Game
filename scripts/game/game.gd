@@ -13,6 +13,8 @@ extends Node
 
 var director: Director
 var hud: GameHUD
+## Time-of-day tint at the shop (other places light themselves).
+var day_light: DayLight
 var _pause: Control
 var _playing_step := ""
 
@@ -33,6 +35,9 @@ func _ready() -> void:
 	Audio.ambience(Locations.PLACES.get(GameState.level_id, {}).get("ambience", "loop_street"), -6.0)
 	_build_hud()
 	if GameState.level_id == "reggies_shop":
+		day_light = DayLight.new()
+		day_light.name = "DayLight"
+		level.add_child(day_light)
 		_add_system("Business", "res://scripts/business/shop_business.gd")
 		_add_system("Office", "res://scripts/office/office.gd")
 	play_story_step.call_deferred()
@@ -90,9 +95,11 @@ func play_story_step() -> void:
 	_playing_step = id
 	director.skippable = k == "world"
 	Clock.hold("story")
+	get_tree().call_group("shop_business", "set_quiet", true)
 	await director.run(scene)
 	_playing_step = ""
 	Clock.release("story")
+	get_tree().call_group("shop_business", "set_quiet", false)
 	Story.complete(id)
 
 

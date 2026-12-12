@@ -61,7 +61,13 @@ func hang(item_id: String) -> void:
 
 func _refresh() -> void:
 	var item := current_item()
-	picture.texture = load("res://assets/props/%s.png" % item) if item != "" else null
+	picture.texture = null
+	# Decorations live with the first props or the later ones.
+	for folder in ["props", "props2"]:
+		var path := "res://assets/%s/%s.png" % [folder, item]
+		if item != "" and ResourceLoader.exists(path):
+			picture.texture = load(path)
+			break
 
 
 func _process(delta: float) -> void:

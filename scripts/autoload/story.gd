@@ -53,6 +53,16 @@ const EVENTS := {
 	"first_visit:luckys": "ch1_s16",
 }
 
+## When a scene is ready but you're somewhere else, this hint shows (once a day) instead of
+## pulling you away from what you're doing.
+const HINTS := {
+	"ch1_s11": "Big day tomorrow. Be at the shop in the morning.",
+	"ch1_s13": "Reggie wants you at the shop tonight.",
+	"ch1_s17": "You've got Rob's $5,000. Head to the shop this evening.",
+	"ch1_s18": "Dante's sending someone to the shop tonight.",
+	"ch1_s19": "Dante wants to see you at Lucky's tonight.",
+}
+
 ## Phone calls between goals: [id, condition]. The lines live in scripts/story/ch1/calls.gd.
 const CALLS := [
 	["call_radiator", "day_after_payday"],
@@ -207,8 +217,12 @@ func _try_start() -> void:
 	elif k == "world" or k == "goal" or k == "mission":
 		var w := option("when")
 		if w == "" or _condition(w):
-			_start_step()
-			return
+			var at := option("at")
+			if w != "" and at != "" and at != GameState.level_id:
+				_nudge(current())
+			else:
+				_start_step()
+				return
 	# Then side scenes and phone calls, only during free play.
 	if not free_play():
 		return
@@ -235,22 +249,35 @@ func _start_step() -> void:
 		game.play_story_step()
 
 
+func _nudge(step_id: String) -> void:
+	var key := "nudged:%s:%d" % [step_id, GameState.day]
+	if GameState.has_flag(key) or not HINTS.has(step_id):
+		return
+	GameState.set_flag(key)
+	var game := _game()
+	if game:
+		game.director.toast(HINTS[step_id], 3.4)
+
+
 func _play_side(id: String) -> void:
 	var game := _game()
 	if game == null:
 		return
-	var scene: StoryScene
-	if id.begins_with("call_"):
+	# A call can have its own script (e.g. something happens before the phone rings).
+	var scene: StoryScene = scene_script("ch1_" + id) if id.begins_with("call_") else scene_script(id)
+	if scene == null and id.begins_with("call_"):
 		scene = PhoneCallScene.new(id)
-	else:
-		scene = scene_script(id)
 	if scene == null:
 		push_warning("No side scene " + id)
 		return
 	_busy = true
 	var d: Director = game.director
 	d.skippable = true
+	Clock.hold("story")
+	get_tree().call_group("shop_business", "set_quiet", true)
 	await d.run(scene)
+	get_tree().call_group("shop_business", "set_quiet", false)
+	Clock.release("story")
 	_busy = false
 
 

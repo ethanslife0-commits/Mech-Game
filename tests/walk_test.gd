@@ -12,7 +12,7 @@ var interacted_with := ""
 
 func _ready() -> void:
 	GameState.saving_enabled = false
-	GameState.story_step = "ch1_s8"   # free play: no story scene takes over
+	GameState.story_step = "ch1_end"   # free play after the chapter: no story scene takes over
 	level = load("res://scenes/main.tscn").instantiate()
 	add_child(level)
 	tap = level.get_node("Level/TapController")

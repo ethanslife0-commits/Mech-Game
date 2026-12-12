@@ -73,7 +73,9 @@ func play(director: Director) -> void:
 	d.sfx("cleanup_done", -2.0, 0.0)
 	await d.toast("The shop is clean!")
 	await d.wait(1.2)
-	await d.caption("Coming next: Scene 8, A Favor", 2.4)
+	# The day goes by; Scene 8 picks up at dusk.
+	d.remove("rob")
+	await d.fade_out(0.8)
 
 
 # ================================================================ taps

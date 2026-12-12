@@ -44,14 +44,14 @@ func _ready() -> void:
 	_heat_row.add_child(_heat_bar)
 	v.add_child(_heat_row)
 	EventBus.money_changed.connect(_on_money)
-	EventBus.respect_changed.connect(func(_t): _refresh())
-	EventBus.heat_changed.connect(func(_t): _refresh())
-	Clock.minute_changed.connect(func(_m): _refresh_time())
+	EventBus.respect_changed.connect(func(_t): refresh())
+	EventBus.heat_changed.connect(func(_t): refresh())
+	Clock.minute_changed.connect(func(_m): refresh())
 	_shown_money = GameState.money
-	_refresh()
+	refresh()
 
 
-func _refresh() -> void:
+func refresh() -> void:
 	_money.text = "$%s" % _commas(_shown_money)
 	_refresh_time()
 	_respect.text = "Respect %d" % GameState.respect
