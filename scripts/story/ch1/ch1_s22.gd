@@ -45,11 +45,13 @@ func play(d: Director) -> void:
 	# Hang it next to the first one, then step back and look at both.
 	if dress and dress.cert_spot2:
 		d.interactive()
+		d.release_input()
 		d.show_hint("Hang the new certificate next to the first one.")
 		dress.cert_spot2.set_waiting(true)
 		await dress.cert_spot2.hung
 		d.hide_hint()
 		d.take_input()
+		d.set_skippable(true)
 	await d.walk("player", [Vector2(822, 500)], 50.0)
 	d.face("player", "up")
 	await d.cam(Vector2(822, 400), 4.2, 1.6)

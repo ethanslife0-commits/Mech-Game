@@ -23,11 +23,13 @@ func play(d: Director) -> void:
 	# The player hits the button (their tap).
 	var button := _door_button(d)
 	d.interactive()
+	d.release_input()
 	d.show_hint("Tap the door button to open the shop.")
 	await button.used
 	d.hide_hint()
 	button.queue_free()
 	d.take_input()
+	d.set_skippable(true)
 
 	# The door rolls up; morning sun pours across the floor.
 	d.cam(Vector2(360, 640), 2.0, 1.2, false)

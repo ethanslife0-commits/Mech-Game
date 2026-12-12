@@ -51,12 +51,12 @@ func play(d: Director) -> void:
 	GameState.set_flag("clock_on")
 	GameState.set_flag("payday_day", GameState.day)
 	var office := Ch1.office(d)
-	if office and office.has_method("run_inventory_tutorial"):
-		d.interactive()
-		d.cam_release(2.0)
-		await office.run_inventory_tutorial(d)
 	d.interactive()
 	d.cam_release(2.0)
+	if office and office.has_method("run_inventory_tutorial"):
+		d.release_input()
+		await office.run_inventory_tutorial(d)
+		d.take_input()
 	await d.toast("Goal: get the shop ready. Buy the lift, the lights and a new garage door.", 3.4)
 	GameState.save_game()
 
