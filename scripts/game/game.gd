@@ -88,6 +88,9 @@ func play_story_step() -> void:
 		return
 	if _playing_step == id:
 		return
+	if Story.test_pass_steps.has(id):
+		Story.complete(id)   # a test that covers this step elsewhere just moves on
+		return
 	var scene := Story.scene_script(id)
 	if scene == null:
 		push_error("No script for story step " + id)

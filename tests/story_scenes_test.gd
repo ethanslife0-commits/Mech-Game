@@ -89,9 +89,28 @@ func _drive(d: Director) -> void:
 	var button := game.find_child("DoorButton", true, false) as Interactable
 	if button and not button.is_queued_for_deletion():
 		button.used.emit(null)
+	_follow_tutorial()
 	var dress := game.call("level_node", "Dressing") as ShopDressing
 	if dress and dress.cert_spot2 and dress.cert_spot2.enabled and GameState.has_item("certificate2"):
 		dress.cert_spot2.hang("certificate2")
+
+
+## Scene 10's inventory tutorial: tap the desk, then whatever button the coach points at.
+var _next_tap := 0.0
+
+func _follow_tutorial() -> void:
+	var office := game.get_node_or_null("Office") as Office
+	if office == null or Time.get_ticks_msec() < _next_tap:
+		return
+	_next_tap = Time.get_ticks_msec() + 300
+	if not office.is_menu_open():
+		if office.desk and office.desk.enabled and GameState.has_flag("clock_on") and not GameState.has_flag("office_open"):
+			(game.call("level_node", "TapController") as TapController).handle_tap(OfficeDesk.SPOT)
+		return
+	var target: String = office.menu._coach_target
+	var b := office.menu.find_child(target, true, false) as BaseButton if target != "" else null
+	if b and not b.disabled:
+		b.pressed.emit()
 
 
 func _wait(s: float) -> void:

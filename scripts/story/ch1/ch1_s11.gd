@@ -9,7 +9,8 @@ var _pressed := false
 
 func play(d: Director) -> void:
 	var dress := Ch1.dressing(d)
-	Clock.set_time(7, 20)
+	if GameState.minute < 7 * 60 + 20:   # never turn the clock back
+		Clock.set_time(7, 20)
 	var light := Ch1.day_light(d)
 	if light:
 		light.hold_color(Color(0.86, 0.8, 0.86))

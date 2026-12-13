@@ -194,6 +194,8 @@ func _shop_day() -> void:
 	biz.arrive(tires)
 	await _until(func(): return tires.state == CustomerVisit.State.WAIT_TALK, 40.0)
 	m0 = GameState.money
+	# (The random walk-in before may have sold tires too, so count from here.)
+	GameState.add_stock("tire_new", 8 - GameState.stock_of("tire_new"))
 	await _tap_person(tires)
 	await _until(func(): return tires.state == CustomerVisit.State.IN_BAY, 40.0)
 	await _finish(tires)

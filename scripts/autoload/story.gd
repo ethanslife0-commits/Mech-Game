@@ -63,6 +63,9 @@ const HINTS := {
 	"ch1_s19": "Dante wants to see you at Lucky's tonight.",
 }
 
+## Places where side scenes and calls wait (you're sneaking around).
+const NIGHT_LEVELS := ["junkyard", "vega_garage"]
+
 ## Phone calls between goals: [id, condition]. The lines live in scripts/story/ch1/calls.gd.
 const CALLS := [
 	["call_radiator", "day_after_payday"],
@@ -75,6 +78,10 @@ const CALLS := [
 ]
 
 signal step_changed(step_id: String)
+
+## Tests only: steps that count as done once you arrive where they play
+## (their gameplay has its own tests, e.g. the night missions).
+var test_pass_steps: Array[String] = []
 
 var _pending_events: Array[String] = []
 var _busy := false
@@ -230,6 +237,9 @@ func _try_start() -> void:
 		var e: String = _pending_events.pop_front()
 		GameState.set_flag("seen:" + e)
 		_play_side(EVENTS[e])
+		return
+	# No phone calls in the middle of a break-in.
+	if GameState.level_id in NIGHT_LEVELS:
 		return
 	for c in CALLS:
 		if not GameState.has_flag("called:" + c[0]) and _condition(c[1]):

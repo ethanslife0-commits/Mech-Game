@@ -23,7 +23,7 @@ static var auto_quality := 0.9
 static func play(from: Node, id: String, params: Dictionary = {}) -> Dictionary:
 	var tree := from.get_tree()
 	var layer := _ui_layer(from)
-	var own_layer := layer is CanvasLayer and layer.get_meta("minigame_layer", false)
+	var own_layer: bool = layer is CanvasLayer and layer.get_meta("minigame_layer", false)
 	var path := "res://scripts/minigames/%s.gd" % id
 	GameState.lock_input("minigame")
 	Clock.hold("minigame")

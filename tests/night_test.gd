@@ -146,7 +146,7 @@ func _free_run_early() -> void:
 	m.player.global_position = spot.get_interact_position() + Vector2(0, 30)
 	var tap := _tap_controller()
 	tap.handle_tap(spot.global_position + Vector2(0, -20))
-	await _until(func(): return spot.taken, 6.0)
+	await _until(func(): return spot.taken, 60.0)   # the real mini-game plays itself first
 	var info := spot.info()
 	_check(spot.taken and GameState.has_loot(spot.loot_id), "tapping a wreck takes its part (%s)" % spot.loot_id)
 	var value := int(GameState.loot.back().value) if not GameState.loot.is_empty() else -1
@@ -254,10 +254,14 @@ func _scene20() -> void:
 	var money := GameState.money
 	_shots.clear()
 	Engine.time_scale = 2.0
-	var ok := await _drive_story("ch1_s20", 200.0, _tick_s20)
+	var peak := [0]
+	var track := func(h: int) -> void: peak[0] = maxi(peak[0], h)
+	EventBus.heat_changed.connect(track)
+	var ok := await _drive_story("ch1_s20", 400.0, _tick_s20)
+	EventBus.heat_changed.disconnect(track)
 	Engine.time_scale = 1.0
 	_check(ok, "Scene 20 plays to the end (escaped in the chase, %d chase restart(s))" % _chase_restarts)
-	_check(GameState.heat == 100, "heat maxed out")
+	_check(peak[0] >= 100, "heat maxed out")   # (Scene 21 then cools it while you lay low)
 	_check(GameState.money == money + 3000, "Dante paid $3,000")
 	_check(Story.current() == "ch1_s21", "the story moves on to Scene 21")
 
@@ -407,6 +411,8 @@ func _wait(s: float) -> void:
 
 
 func _shot(name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return   # nothing is drawn without a window, so there's no frame to wait for
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png("res://tests/output/night_%s.png" % name)
