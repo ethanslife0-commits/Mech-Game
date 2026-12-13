@@ -23,6 +23,7 @@ static var auto_quality := 0.9
 static func play(from: Node, id: String, params: Dictionary = {}) -> Dictionary:
 	var tree := from.get_tree()
 	var layer := _ui_layer(from)
+	var own_layer := layer is CanvasLayer and layer.get_meta("minigame_layer", false)
 	var path := "res://scripts/minigames/%s.gd" % id
 	GameState.lock_input("minigame")
 	Clock.hold("minigame")
@@ -45,18 +46,26 @@ static func play(from: Node, id: String, params: Dictionary = {}) -> Dictionary:
 		push_warning("MiniGames: '%s' isn't built yet, using a stand-in" % id)
 		await tree.create_timer(0.4).timeout
 		result = {"ok": true, "score": auto_quality if auto else 0.8, "noise": 0.0}
+	if own_layer:
+		layer.queue_free()
 	Clock.release("minigame")
 	GameState.unlock_input("minigame")
 	return result
 
 
 ## Plays several in a row (a job). Stops early if one is given up.
+## Params are shared, and a key named after a mini-game holds settings just for it:
+##   {"difficulty": 0.4, "swap": {"part": "Oil Filter"}, "drain_fill": {"fluid": "oil"}}
 ## Returns {"ok", "score" (average), "noise" (loudest)}.
 static func play_all(from: Node, ids: Array, params: Dictionary = {}) -> Dictionary:
 	var total := 0.0
 	var loudest := 0.0
 	for id in ids:
-		var r: Dictionary = await play(from, String(id), params)
+		var own: Dictionary = params.duplicate()
+		var extra: Variant = params.get(id)
+		if extra is Dictionary:
+			own.merge(extra, true)
+		var r: Dictionary = await play(from, String(id), own)
 		if not r.ok:
 			return {"ok": false, "score": 0.0, "noise": maxf(loudest, float(r.noise))}
 		total += float(r.score)
@@ -71,5 +80,6 @@ static func _ui_layer(from: Node) -> Node:
 		return scene.get_node("UI")
 	var layer := CanvasLayer.new()
 	layer.layer = 50
+	layer.set_meta("minigame_layer", true)
 	from.get_tree().root.add_child(layer)
 	return layer

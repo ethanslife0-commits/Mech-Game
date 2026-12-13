@@ -677,6 +677,28 @@ def radio_loop():
     return loop_seam(mix((static, 0, 0.25), (bandpass(v, 300, 2500), 0, 0.5)))
 
 
+def crack():
+    """Plastic clip snapping: a sharp click and a short splintery crackle."""
+    snap = env(highpass(noise(0.05, 520), 1800), 0.001, curve=2.5)
+    splinter = env(bandpass(noise(0.18, 521), 1200, 5000), 0.002, curve=2.0)
+    return room(mix((snap, 0, 1.0), (splinter, 0.02, 0.5), (env(tone(2400, 0.04, "square"), 0.001, curve=3), 0, 0.2)), 0.15)
+
+
+def zap():
+    """A spark off a wrong wire: buzzy crackle with a quick pitch drop."""
+    buzz = env(tone(140, 0.22, "saw", 90), 0.002, curve=1.6)
+    crackle = env(highpass(noise(0.2, 530), 3000), 0.001, curve=1.4)
+    crackle = [v if (i // 180) % 3 else v * 0.2 for i, v in enumerate(crackle)]
+    return mix((buzz, 0, 0.5), (crackle, 0, 0.6))
+
+
+def splash():
+    """Oil spilling over: a wet slop and a few drips."""
+    slop = env(lowpass(noise(0.35, 540), 900), 0.01, curve=1.6)
+    drips = [env(tone(900 + k * 230, 0.06, "sine", 500), 0.002, curve=2) for k in range(3)]
+    return room(mix((slop, 0, 0.9), (drips[0], 0.25, 0.3), (drips[1], 0.38, 0.25), (drips[2], 0.5, 0.2)), 0.2)
+
+
 SOUNDS = {
     "ui_tap": ui_tap, "ui_back": ui_back, "ui_open": ui_open, "toast": toast, "got_item": got_item,
     "blip": blip, "step_1": lambda: step(1), "step_2": lambda: step(2), "step_3": lambda: step(3),
@@ -693,6 +715,7 @@ SOUNDS = {
     "cash": cash, "alarm": alarm, "alert": alert, "hide": hide, "bolt_drop": bolt_drop, "dog_bark": dog_bark,
     "garage_door": garage_door, "lift_up": lift_up, "lights_on": lights_on, "car_start": car_start,
     "peel_out": peel_out, "police_pass": police_pass, "paper_rip": paper_rip, "socket_click": socket_click,
+    "crack": crack, "zap": zap, "splash": splash,
     "pour": pour, "air_hiss": air_hiss, "success": success, "fail": fail, "heartbeat": heartbeat,
     "loop_night": night_loop, "loop_luckys": luckys_loop, "loop_tv": tv_loop, "loop_radio": radio_loop,
 }
