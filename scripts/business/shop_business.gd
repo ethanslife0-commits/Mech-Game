@@ -434,7 +434,7 @@ func send_to_bay(v: CustomerVisit) -> void:
 	if not is_instance_valid(car):
 		return
 	car.engine_on = false
-	if v.lane == 0 and GameState.has_flag("upgrade:lift"):
+	if v.lane == Placeables.lift_bay():
 		car.set_lifted(true)
 		_show_lift(true)
 	if v.state == CustomerVisit.State.TO_BAY:
@@ -528,7 +528,7 @@ func fast_forward(v: CustomerVisit, minutes: int) -> void:
 
 ## The work's finished: the customer comes to pay.
 func job_ready(v: CustomerVisit) -> void:
-	if v.lane == 0 and v.car:
+	if v.lane == Placeables.lift_bay() and v.car:
 		v.car.set_lifted(false)
 		_show_lift(false)
 		Audio.play("air_hiss", -8.0, 0.05)
@@ -609,7 +609,7 @@ func drive_off(v: CustomerVisit) -> void:
 		tw.tween_property(p, "modulate:a", 0.0, 0.25)
 		tw.tween_callback(p.queue_free)
 		v.person = null
-	if v.lane == 0 and car.center.y < 600.0:
+	if v.lane == Placeables.lift_bay() and car.center.y < 600.0:
 		_show_lift(false)
 	await get_tree().create_timer(0.6).timeout
 	Audio.play("car_start", -6.0, 0.04)
@@ -711,7 +711,7 @@ func _restore() -> void:
 		var in_bay := v.state != CustomerVisit.State.WAIT_TALK
 		_spawn_car(v, ShopLot.bay_spot(v.lane) if in_bay else ShopLot.park_spot(v.lane), 0.0)
 		_spawn_person(v, _wait_spot(v)).face(Vector2.LEFT)
-		if in_bay and v.lane == 0 and v.state != CustomerVisit.State.READY and GameState.has_flag("upgrade:lift"):
+		if in_bay and v.lane == Placeables.lift_bay() and v.state != CustomerVisit.State.READY:
 			v.car.set_lifted(true)
 			_show_lift(true)
 		_refresh_bubbles(v)

@@ -3,7 +3,7 @@ extends Node2D
 ## A parts shelf in the garage that fills up as you stock parts (see Office for where
 ## they stand). "back" shelves stand against the back wall, facing you; "side" shelves
 ## run along the left wall. Each one shows a group of parts (oil, tires or boxes).
-## Shown once the shop is cleaned up. The item art (shelf_items_<look>.png) is cropped
+## Only there once you buy and place it (Placeables / BuildMode). The item art (shelf_items_<look>.png) is cropped
 ## to show how full the shelf is; without art, little stand-in items are drawn.
 
 ## kind: "back" or "side". look: "oil", "tires" or "boxes". parts: the part ids it holds.
@@ -15,7 +15,6 @@ var capacity := 20
 
 var _items_art: Sprite2D
 var _items_block: Node2D
-var _blocker: Polygon2D
 
 
 func _init(shelf_kind := "back", shelf_look := "boxes", shelf_parts: Array = [], full_at := 20) -> void:
@@ -26,6 +25,22 @@ func _init(shelf_kind := "back", shelf_look := "boxes", shelf_parts: Array = [],
 
 
 func _ready() -> void:
+	EventBus.stock_changed.connect(func(_id: String, _n: int) -> void: refresh())
+	_build()
+
+
+## Turn it front-on ("back", against a back wall) or sideways ("side").
+func set_kind(new_kind: String) -> void:
+	kind = new_kind
+	if is_inside_tree():
+		for c in get_children():
+			c.free()
+		_items_art = null
+		_items_block = null
+		_build()
+
+
+func _build() -> void:
 	var tex := Blockout.art("parts_shelf_side" if kind == "side" else "parts_shelf_back")
 	if tex:
 		Blockout.standing_sprite(self, tex)
@@ -50,7 +65,6 @@ func _ready() -> void:
 		_items_block = Node2D.new()
 		_items_block.name = "Items"
 		add_child(_items_block)
-	EventBus.stock_changed.connect(func(_id: String, _n: int) -> void: refresh())
 	refresh()
 
 
@@ -66,8 +80,6 @@ func fill() -> float:
 
 
 func refresh() -> void:
-	visible = GameState.has_flag("ch1_shop_clean")
-	_set_blocking(visible)
 	if _items_art:
 		# Crop the items picture along its long side: an empty shelf shows nothing.
 		var size := _items_art.texture.get_size()
@@ -120,23 +132,3 @@ func _item_shape(part: String, at: Vector2) -> void:
 		_:
 			Blockout.rect(_items_block, Rect2(at.x - 7, at.y - 14, 14, 14), Color("e0a96d"))
 			Blockout.rect(_items_block, Rect2(at.x - 7, at.y - 9, 14, 3), Color("c0392b"), false)
-
-
-func _set_blocking(on: bool) -> void:
-	var area := get_tree().get_first_node_in_group("walk_area") as WalkArea
-	if area == null or on == (_blocker != null):
-		return
-	if on:
-		var foot := Rect2(-14, -120, 28, 120) if kind == "side" else Rect2(-70, -22, 140, 22)
-		var r := Rect2(position + foot.position, foot.size)
-		_blocker = Polygon2D.new()
-		_blocker.name = "ShelfBlock_" + name
-		_blocker.set_meta("blocker", true)
-		_blocker.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end,
-			Vector2(r.position.x, r.end.y)])
-		area.add_child(_blocker)
-	else:
-		area.remove_child(_blocker)
-		_blocker.free()
-		_blocker = null
-	area.rebuild()

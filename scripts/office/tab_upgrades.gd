@@ -4,10 +4,10 @@ extends OfficeTab
 
 ## What each upgrade does for you, in plain words.
 const WHAT_IT_DOES := {
-	"lift": "Raises cars in Bay 1 so you can get underneath. Real repair work needs it.",
+	"lift": "Raises cars so you can get underneath. You pick the bay; it faces the garage door.",
 	"lights": "Lights up the garage. Nobody trusts a mechanic who works in the dark.",
 	"door": "Fixes Bay 1's roll-up door so you can open the shop for business.",
-	"tire_machine": "Mounts and balances tires in minutes instead of an hour.",
+	"tire_machine": "Mounts and balances tires in minutes instead of an hour. Place it anywhere in the garage.",
 }
 
 var _armed := ""
@@ -22,6 +22,37 @@ func _init() -> void:
 func build() -> void:
 	for id in Economy.UPGRADES:
 		_upgrade_card(id)
+	section("Equipment", "Buy it, then place it in the garage. Shelves show off your stock.")
+	for id in Placeables.EQUIPMENT:
+		_equipment_card(id)
+	if not Placeables.all().is_empty():
+		var row := card()
+		text_block(row, "Rearrange", ["Pick things up in the garage and move or turn them."])
+		action(row, "Move things", "Move_things", UIStyle.NAVY.lightened(0.25), 190).pressed.connect(
+			func() -> void: _office().rearrange())
+
+
+func _equipment_card(id: String) -> void:
+	var it: Dictionary = Placeables.ITEMS[id]
+	var have := 0
+	for uid in Placeables.all():
+		if Placeables.all()[uid].id == id:
+			have += 1
+	var lines: Array = [String(it.about)]
+	if have > 0:
+		lines.append(["You have %d." % have, OfficeTab.MUTED])
+	var row := card()
+	text_block(row, String(it.name), lines)
+	var cost := int(it.cost)
+	if GameState.money < cost:
+		blocked(row, money(cost), "Buy_" + id, "You need %s more." % money(cost - GameState.money), 190)
+	else:
+		action(row, money(cost), "Buy_" + id, UIStyle.ORANGE, 190).pressed.connect(
+			func() -> void: _office().buy_equipment(id))
+
+
+func _office() -> Office:
+	return get_tree().get_first_node_in_group("office") as Office
 
 
 func _upgrade_card(id: String) -> void:

@@ -1,8 +1,9 @@
 class_name Office
 extends Node
 ## The shop's management side, added by the game at Reggie's (node "Office", group "office").
-## Owns the office desk (tap it for the office menu), the upgrade props on the map (lift,
-## lights, tire machine, parts shelves), daily wages, and Scene 10's inventory tutorial.
+## Owns the office desk (tap it for the office menu), the equipment you've placed in the garage
+## (lift, tire machine, shelves: see Placeables and BuildMode), the shop lights, daily wages,
+## and Scene 10's inventory tutorial.
 ##
 ## For other systems:
 ##   open_menu(tab)                    open the office menu (tab: "upgrades", "parts", "prices",
@@ -13,21 +14,10 @@ extends Node
 signal menu_opened(menu: OfficeMenu)
 signal menu_closed
 
-## Where the parts shelves stand: name, kind, look, parts, how many fill it, feet position.
-const SHELVES := [
-	["ShelfTiresNew", "side", "tires", ["tire_new"], 8, Vector2(226, 440)],
-	["ShelfTiresUsed", "side", "tires", ["tire_used"], 8, Vector2(226, 600)],
-	["ShelfBoxes", "back", "boxes", ["plug_kit", "patch_kit", "wiper_blades", "belt", "brake_pads", "battery",
-		"alternator", "windshield_resin", "exhaust_pipe", "neon_kit", "tint_film", "loud_muffler", "blank_plate"],
-		20, Vector2(490, 228)],
-	["ShelfOil", "back", "oil", ["oil", "oil_filter", "washer_fluid", "coolant", "air_filter"], 20, Vector2(630, 228)],
-]
 ## Where the camera looks when an upgrade is installed.
 const REVEAL_AT := {
-	"lift": Vector2(345, 470),
 	"lights": Vector2(480, 420),
 	"door": Vector2(347, 600),
-	"tire_machine": Vector2(700, 300),
 }
 
 var game: Node
@@ -36,6 +26,10 @@ var lift: Lift
 var lights: ShopLights
 var tire_machine: TireMachine
 var shelves: Array[PartsShelf] = []
+## Everything placed in the garage, by its placement id (the lift is "lift").
+var items := {}
+var _blockers: Array[Polygon2D] = []
+var _actors: Node2D
 var menu: OfficeMenu
 ## True while Scene 10's tutorial runs (the desk works before the office is "open").
 var tutorial_running := false
@@ -58,18 +52,20 @@ func setup(g: Node) -> void:
 	desk.name = "OfficeDesk"
 	desk.opened.connect(func() -> void: open_menu())
 	actors.add_child(desk)
+	_actors = actors
 	lift = Lift.new()
 	lift.name = "Lift"
 	actors.add_child(lift)
-	tire_machine = TireMachine.new()
-	tire_machine.name = "TireMachine"
-	actors.add_child(tire_machine)
-	for s in SHELVES:
-		var shelf := PartsShelf.new(s[1], s[2], s[3], s[4])
-		shelf.name = s[0]
-		shelf.position = s[5]
-		actors.add_child(shelf)
-		shelves.append(shelf)
+	items["lift"] = lift
+	_place_from_older_saves()
+	for uid in Placeables.all():
+		var p: Dictionary = Placeables.all()[uid]
+		if Placeables.is_bay_item(String(p.id)):
+			continue
+		var node := make_item(String(p.id), uid)
+		node.position = Placeables.feet(Vector2i(int(p.x), int(p.y)), Placeables.size_of(String(p.id), int(p.rot)))
+		orient(node, String(p.id), int(p.rot))
+	refresh_blockers.call_deferred()
 	refresh_desk()
 
 	EventBus.upgrade_bought.connect(_on_upgrade_bought)
@@ -133,11 +129,12 @@ func _on_upgrade_bought(id: String) -> void:
 		"lights":
 			await _reveal(id, lights.switch_on)
 		"lift":
-			await _reveal(id, _show_new_lift)
+			await BuildMode.place(self, "lift")
+			await _show_new_lift()
 		"door":
 			await _reveal(id, _show_new_door)
 		"tire_machine":
-			await _reveal(id, tire_machine.install)
+			await BuildMode.place(self, "tire_machine")
 		_:
 			_refresh_props()
 	_toast("%s installed!" % Economy.UPGRADES.get(id, {}).get("name", id.capitalize()))
@@ -162,10 +159,6 @@ func _reveal(id: String, moment: Callable) -> void:
 
 func _show_new_lift() -> void:
 	lift.refresh()
-	lift.scale = Vector2(1, 0)
-	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(lift, "scale", Vector2.ONE, 0.4)
-	await tw.finished
 	# Show it working: up, then back down.
 	lift.set_lift_raised(true)
 	await get_tree().create_timer(1.8).timeout
@@ -183,10 +176,102 @@ func _show_new_door() -> void:
 func _refresh_props() -> void:
 	lights.refresh()
 	lift.refresh()
-	tire_machine.refresh()
 	for s in shelves:
 		s.refresh()
 	refresh_desk()
+
+
+# ================================================================ placed equipment
+## Buy a shelf (Equipment) and place it.
+func buy_equipment(id: String) -> void:
+	var cost := int(Placeables.ITEMS[id].cost)
+	if not GameState.spend(cost, "equipment " + id):
+		return
+	if is_menu_open():
+		menu.close(true)
+	await BuildMode.place(self, id)
+	_toast("%s placed!" % Placeables.ITEMS[id].name)
+
+
+## Pick things up in the garage and move them around.
+func rearrange() -> void:
+	if is_menu_open():
+		menu.close(true)
+	await BuildMode.rearrange(self)
+
+
+## Make the node for a placed item (not positioned yet).
+func make_item(id: String, uid: String) -> Node2D:
+	var node: Node2D
+	match id:
+		"lift":
+			lift.visible = true
+			return lift
+		"tire_machine":
+			tire_machine = TireMachine.new()
+			node = tire_machine
+		_:
+			var it: Dictionary = Placeables.ITEMS[id]
+			var shelf := PartsShelf.new("back", String(it.look), it.parts, int(it.full_at))
+			shelves.append(shelf)
+			node = shelf
+	node.name = uid
+	_actors.add_child(node)
+	items[uid] = node
+	return node
+
+
+## Turn an item to face one of four ways. The stand-in art is drawn from the front, so
+## shelves use their side picture when turned sideways and the tire machine mirrors.
+func orient(node: Node2D, id: String, rot: int) -> void:
+	var sideways := rot % 2 == 1
+	var flip := -1.0 if rot == 3 else 1.0
+	if node is PartsShelf:
+		var shelf := node as PartsShelf
+		if shelf.kind != ("side" if sideways else "back"):
+			shelf.set_kind("side" if sideways else "back")
+		# Shelf art is drawn wall-length; shrink it to the footprint.
+		var s := 0.56
+		node.scale = Vector2(s * flip, s)
+	else:
+		node.scale = Vector2(flip, 1.0)
+
+
+## Placed equipment is solid: cut each footprint out of the walk area.
+func refresh_blockers() -> void:
+	var area := get_tree().get_first_node_in_group("walk_area") as WalkArea
+	if area == null:
+		return
+	for b in _blockers:
+		b.queue_free()
+	_blockers.clear()
+	for uid in Placeables.all():
+		var p: Dictionary = Placeables.all()[uid]
+		if Placeables.is_bay_item(String(p.id)):
+			continue
+		var r := Placeables.cell_rect(Vector2i(int(p.x), int(p.y)), Placeables.size_of(String(p.id), int(p.rot))).grow(-3)
+		var poly := Polygon2D.new()
+		poly.name = "PlacedBlock_" + uid
+		poly.set_meta("blocker", true)
+		poly.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+		area.add_child(poly)
+		_blockers.append(poly)
+	area.rebuild.call_deferred()
+
+
+## Saves from before equipment was placed by hand: put what they owned where it used to be.
+func _place_from_older_saves() -> void:
+	if Economy.upgrade_owned("lift") and Placeables.lift_bay() < 0:
+		Placeables.save("lift", {"id": "lift", "bay": 0})
+	var has_machine := false
+	for uid in Placeables.all():
+		has_machine = has_machine or Placeables.all()[uid].id == "tire_machine"
+	if Economy.upgrade_owned("tire_machine") and not has_machine:
+		var garage := (game.level.get_node("WalkArea/Garage") as Polygon2D).polygon
+		var c := Placeables.nearest_fit("tire_machine", 0, Vector2(720, 290), garage, Placeables.taken_cells())
+		if c.x >= 0:
+			Placeables.save(Placeables.new_uid("tire_machine"), {"id": "tire_machine", "x": c.x, "y": c.y, "rot": 0})
+	lift.refresh()
 
 
 # ================================================================ wages

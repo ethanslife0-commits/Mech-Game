@@ -1,11 +1,10 @@
 class_name Lift
 extends Node2D
-## The car lift in Bay 1 (upgrade "lift"). Sits under the car spot at (345, 500).
-## Shows only once bought. ShopBusiness raises it while a car is being worked on:
+## The car lift (upgrade "lift"). You place it in a bay (BuildMode); it sits under that bay's
+## car spot, its drive-on end facing the garage door. Shows only once bought and placed. ShopBusiness raises it while a car is being worked on:
 ##   get_tree().get_first_node_in_group("lift").set_lift_raised(true)
 ## (or Office.set_lift_raised). The lift itself doesn't move the car.
 
-const CAR_SPOT := Vector2(345, 500)
 ## How far the arms rise when raised (world pixels, straight up on screen).
 const RISE := 34.0
 
@@ -18,7 +17,6 @@ var _tween: Tween
 
 func _ready() -> void:
 	add_to_group("lift")
-	position = CAR_SPOT
 	# Children sort with the characters by their own feet, so a person in the bay
 	# can stand in front of the back of the lift and behind its front posts.
 	y_sort_enabled = true
@@ -27,7 +25,10 @@ func _ready() -> void:
 
 
 func refresh() -> void:
-	visible = Economy.upgrade_owned("lift")
+	var bay := Placeables.lift_bay()
+	visible = Economy.upgrade_owned("lift") and bay >= 0
+	if bay >= 0:
+		position = Placeables.BAY_SLOTS[bay]
 
 
 func is_raised() -> bool:

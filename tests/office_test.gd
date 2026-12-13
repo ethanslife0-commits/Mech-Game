@@ -25,7 +25,8 @@ func _run() -> void:
 	office = game.get_node("Office") as Office
 	_check(office != null and office.is_in_group("office"), "game added the Office")
 	_check(office.lights._dark.visible, "garage is dim before the lights upgrade")
-	_check(not office.lift.visible and not office.tire_machine.visible, "lift and tire machine not there yet")
+	_check(not office.lift.visible and office.tire_machine == null, "lift and tire machine not there yet")
+	_check(office.shelves.is_empty(), "no shelves until you buy them")
 	await _overview("office_garage_before")
 
 	await _menu_and_upgrades()
@@ -78,6 +79,8 @@ func _menu_and_upgrades() -> void:
 		var before := GameState.money
 		await _tap_named("Buy_" + id)        # first tap arms it
 		await _tap_named("Buy_" + id)        # second tap confirms
+		if id == "lift" or id == "tire_machine":
+			await _place_it(id)
 		await _until(func() -> bool: return not GameState.is_input_locked(), 10.0)
 		_check(Economy.upgrade_owned(id), "bought " + id)
 		_check(GameState.money == before - int(Economy.UPGRADES[id].cost), "%s cost %d" % [id, Economy.UPGRADES[id].cost])
@@ -85,8 +88,26 @@ func _menu_and_upgrades() -> void:
 			await _wait(0.3)
 			await _shot("office_shop_lit")
 	_check(not office.lights._dark.visible, "lights: garage not dim any more")
-	_check(office.lift.visible, "lift shows in Bay 1")
-	_check(office.tire_machine.visible, "tire machine shows")
+	_check(office.lift.visible and Placeables.lift_bay() == 0, "lift is in Bay 1 (Bay 2 is still boarded up)")
+	_check(office.lift.position == Placeables.BAY_SLOTS[0], "lift sits on the Bay 1 car spot")
+	_check(office.tire_machine != null and office.tire_machine.visible, "tire machine is placed")
+	_check(not _in_lanes(office.tire_machine), "tire machine is out of the car lanes")
+
+	# Equipment: buy a tire rack, turn it, place it.
+	office.open_menu("upgrades")
+	await _wait(0.3)
+	var cash := GameState.money
+	await _tap_named("Buy_shelf_tires")
+	await _until(func() -> bool: return get_tree().current_scene.find_child("BuildMode", true, false) != null, 5.0)
+	var b := get_tree().current_scene.find_child("BuildMode", true, false) as BuildMode
+	await _tap_named("Build_Rotate")
+	_check(b != null and b.rot != 0, "Rotate turns it (to %d)" % (b.rot if b else -1))
+	_check(b != null and b._fits(), "after turning, it slides to a spot where it fits")
+	await _tap_named("Build_Place")
+	await _until(func() -> bool: return not GameState.is_input_locked(), 10.0)
+	_check(GameState.money == cash - 150 and office.shelves.size() == 1, "bought and placed a tire rack ($150)")
+	_check(not _in_lanes(office.shelves[0]), "the rack is out of the car lanes")
+	_check(_no_overlaps(), "nothing placed overlaps")
 	GameState.add_stock("oil", 12)
 	GameState.add_stock("tire_used", 5)
 	GameState.add_stock("brake_pads", 6)
@@ -97,6 +118,47 @@ func _menu_and_upgrades() -> void:
 	office.set_lift_raised(false)
 	GameState.stock = {}
 	GameState.add_stock("oil", 0)
+
+
+## In build mode: check a bad spot is refused, then place it where it starts (a good spot).
+func _place_it(id: String) -> void:
+	await _until(func() -> bool: return get_tree().current_scene.find_child("BuildMode", true, false) != null, 5.0)
+	var b := get_tree().current_scene.find_child("BuildMode", true, false) as BuildMode
+	_check(b != null and b.id == id, "%s: build mode opens" % id)
+	if b == null:
+		return
+	await _wait(1.0)   # let the camera settle over the garage
+	await _shot("build_" + id)
+	if id == "tire_machine":
+		var good := b.cell
+		b.point_at(Placeables.BAY_SLOTS[0])
+		_check(not b._fits() and (_find("Build_Place") as Button).disabled, "can't put it in a car lane")
+		b.point_at(Placeables.feet(good, Placeables.size_of(id, 0)) - Vector2(0, 32))
+	_check(b._fits(), "%s: start spot fits" % id)
+	await _tap_named("Build_Place")
+
+
+func _in_lanes(n: Node2D) -> bool:
+	for lane in Placeables.BAY_LANES:
+		if (lane as Rect2).has_point(n.position + Vector2(0, -4)):
+			return true
+	return false
+
+
+func _no_overlaps() -> bool:
+	var seen := {}
+	for uid in Placeables.all():
+		var p: Dictionary = Placeables.all()[uid]
+		if Placeables.is_bay_item(String(p.id)):
+			continue
+		var s := Placeables.size_of(String(p.id), int(p.rot))
+		for x in s.x:
+			for y in s.y:
+				var c := Vector2i(int(p.x) + x, int(p.y) + y)
+				if seen.has(c):
+					return false
+				seen[c] = true
+	return true
 
 
 func _parts_prices_jobs_sell_staff() -> void:
