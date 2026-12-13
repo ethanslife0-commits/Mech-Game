@@ -21,9 +21,6 @@ const WAIT_SPOTS := [
 	Vector2(962, 700), Vector2(1018, 728), Vector2(906, 738),
 	Vector2(1064, 688), Vector2(962, 772), Vector2(1030, 790),
 ]
-## The lift's picture in Bay 1 (if the art exists).
-const LIFT_DOWN := "res://assets/props2/lift_down.png"
-const LIFT_UP := "res://assets/props2/lift_up.png"
 
 
 static func lane_open(i: int) -> bool:

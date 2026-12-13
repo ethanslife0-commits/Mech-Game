@@ -41,7 +41,6 @@ var police: PolicePatrol
 
 var _layer: Node2D
 var _ui: Control
-var _lift: Sprite2D
 var _quiet := false
 var _hidden := false
 ## A story scene that uses the shop (Scene 12) turns this on so its bubbles still show.
@@ -72,7 +71,6 @@ func setup(g: Node) -> void:
 	police.name = "Police"
 	police.y_sort_enabled = true
 	_layer.add_child(police)
-	_build_lift()
 	_restore()
 	_refresh_apprentice()
 	Clock.minute_changed.connect(_on_minute)
@@ -437,7 +435,6 @@ func send_to_bay(v: CustomerVisit) -> void:
 		return
 	car.engine_on = false
 	if v.lane == 0 and GameState.has_flag("upgrade:lift"):
-		Audio.play("lift_up", -4.0, 0.0)
 		car.set_lifted(true)
 		_show_lift(true)
 	if v.state == CustomerVisit.State.TO_BAY:
@@ -612,7 +609,7 @@ func drive_off(v: CustomerVisit) -> void:
 		tw.tween_property(p, "modulate:a", 0.0, 0.25)
 		tw.tween_callback(p.queue_free)
 		v.person = null
-	if v.lane == 0 and car.center.y < 600.0 and _lift:
+	if v.lane == 0 and car.center.y < 600.0:
 		_show_lift(false)
 	await get_tree().create_timer(0.6).timeout
 	Audio.play("car_start", -6.0, 0.04)
@@ -652,26 +649,11 @@ func _refresh_bubbles(v: CustomerVisit) -> void:
 
 
 # ================================================================ the lift and the apprentice
-func _build_lift() -> void:
-	if not GameState.has_flag("upgrade:lift") or not ResourceLoader.exists(ShopLot.LIFT_DOWN):
-		return
-	_lift = Sprite2D.new()
-	_lift.name = "Lift"
-	_lift.add_to_group("bay1_lift")
-	_lift.texture = load(ShopLot.LIFT_DOWN)
-	# Sorted by its back edge, so anyone standing beside it draws on top.
-	var b1 := ShopLot.bay_spot(0)
-	_lift.position = Vector2(b1.x, b1.y - _lift.texture.get_height() / 2.0)
-	_lift.offset = Vector2(0, _lift.texture.get_height() / 2.0)
-	_layer.add_child(_lift)
-
-
+## Raise or lower the Bay 1 lift (the office's prop; it plays its own sounds).
 func _show_lift(up: bool) -> void:
-	if _lift == null:
-		return
-	var path := ShopLot.LIFT_UP if up else ShopLot.LIFT_DOWN
-	if ResourceLoader.exists(path):
-		_lift.texture = load(path)
+	var lift := get_tree().get_first_node_in_group("lift")
+	if lift and lift.has_method("set_lift_raised"):
+		lift.set_lift_raised(up)
 
 
 ## Hires show up (and people who quit go home) within a minute of the change.

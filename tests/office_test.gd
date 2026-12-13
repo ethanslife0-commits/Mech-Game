@@ -217,6 +217,12 @@ func _luckys() -> void:
 	_check(level.crowd.size() >= 8, "crowd is there (%d people)" % level.crowd.size())
 	_check(GameState.has_flag("seen:first_visit:luckys"), "first visit reported to Story")
 	await _shot("luckys_start")
+	# The first visit plays Scene 16 (Rob shows you around); skip it like a player could.
+	var d: Director = game.director
+	await _until(func() -> bool: return d.is_running(), 5.0)
+	d.skip()
+	await _until(func() -> bool: return not d.is_running() and not GameState.is_input_locked(), 10.0)
+	_check(not GameState.is_input_locked(), "Scene 16 played and handed back control")
 
 	await _tap_world(Vector2(900, 700))
 	await _until(func() -> bool: return not (player as Player).is_moving(), 10.0)
