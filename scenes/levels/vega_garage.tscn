@@ -1,0 +1,96 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/night/vega_garage.gd" id="1_level"]
+[ext_resource type="Script" path="res://scripts/world/walk_area.gd" id="2_walk"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/world/tap_controller.gd" id="4_tap"]
+[ext_resource type="PackedScene" path="res://scenes/world/tap_marker.tscn" id="5_marker"]
+[ext_resource type="Script" path="res://scripts/camera/game_camera.gd" id="6_cam"]
+
+[node name="VegaGarage" type="Node2D"]
+script = ExtResource("1_level")
+
+[node name="Map" type="Sprite2D" parent="."]
+centered = false
+
+[node name="Blockout" type="Node2D" parent="."]
+
+[node name="WalkArea" type="NavigationRegion2D" parent="."]
+script = ExtResource("2_walk")
+
+[node name="BackLot" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(44, 652, 1312, 652, 1312, 1030, 44, 1030)
+
+[node name="Garage" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(322, 212, 1078, 212, 1078, 618, 322, 618)
+
+[node name="SideDoor" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(262, 474, 342, 474, 342, 526, 262, 526)
+
+[node name="SideYard" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(44, 420, 292, 420, 292, 660, 44, 660)
+
+[node name="FenceGap" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(200, 1020, 240, 1020, 240, 1056, 200, 1056)
+
+[node name="Road" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(44, 1048, 520, 1048, 520, 1094, 44, 1094)
+
+[node name="Turntable" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(818, 380, 783.426, 429.49, 700, 450, 616.574, 429.49, 582, 380, 616.574, 330.51, 700, 310, 783.426, 330.51)
+metadata/blocker = true
+
+[node name="ToolChestWest" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(345, 236, 415, 236, 415, 268, 345, 268)
+metadata/blocker = true
+
+[node name="ToolChestEast" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(985, 236, 1055, 236, 1055, 268, 985, 268)
+metadata/blocker = true
+
+[node name="GuardBooth" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(1150, 700, 1290, 700, 1290, 820, 1150, 820)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="LoadingDock" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(1100, 560, 1300, 560, 1300, 652, 1100, 652)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="Actors" instance=ExtResource("3_player")]
+position = Vector2(300, 1072)
+
+[node name="Start" type="Marker2D" parent="."]
+position = Vector2(300, 1072)
+
+[node name="TapController" type="Node2D" parent="."]
+script = ExtResource("4_tap")
+player_path = NodePath("../Actors/Player")
+marker_scene = ExtResource("5_marker")
+
+[node name="GameCamera" type="Camera2D" parent="."]
+zoom = Vector2(1.6, 1.6)
+limit_left = 0
+limit_top = 0
+limit_right = 1400
+limit_bottom = 1100
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+script = ExtResource("6_cam")
+follow_path = NodePath("../Actors/Player")
+bounds_sprite_path = NodePath("../Map")

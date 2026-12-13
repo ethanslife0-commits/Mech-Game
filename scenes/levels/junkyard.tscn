@@ -1,0 +1,138 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/night/junkyard.gd" id="1_level"]
+[ext_resource type="Script" path="res://scripts/world/walk_area.gd" id="2_walk"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/world/tap_controller.gd" id="4_tap"]
+[ext_resource type="PackedScene" path="res://scenes/world/tap_marker.tscn" id="5_marker"]
+[ext_resource type="Script" path="res://scripts/camera/game_camera.gd" id="6_cam"]
+
+[node name="Junkyard" type="Node2D"]
+script = ExtResource("1_level")
+
+[node name="Map" type="Sprite2D" parent="."]
+centered = false
+
+[node name="Blockout" type="Node2D" parent="."]
+
+[node name="WalkArea" type="NavigationRegion2D" parent="."]
+script = ExtResource("2_walk")
+
+[node name="Yard" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(62, 62, 1538, 62, 1538, 1138, 62, 1138)
+
+[node name="FenceGap" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(138, 1110, 182, 1110, 182, 1172, 138, 1172)
+
+[node name="Road" type="Polygon2D" parent="WalkArea"]
+color = Color(0.2, 0.6, 1, 0.35)
+polygon = PackedVector2Array(44, 1162, 430, 1162, 430, 1194, 44, 1194)
+
+[node name="StackA1" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(220, 380, 420, 380, 420, 470, 220, 470)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="StackA2" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(540, 380, 760, 380, 760, 470, 540, 470)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="StackA3" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(880, 380, 1100, 380, 1100, 470, 880, 470)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="StackB1" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(220, 640, 420, 640, 420, 730, 220, 730)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="StackB2" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(540, 640, 760, 640, 760, 730, 540, 730)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="StackB3" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(880, 640, 1100, 640, 1100, 730, 880, 730)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="StackC1" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(220, 880, 420, 880, 420, 960, 220, 960)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="StackC2" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(540, 880, 760, 880, 760, 960, 540, 960)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="StackC3" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(880, 880, 1100, 880, 1100, 960, 880, 960)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="StackC4" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(1220, 880, 1420, 880, 1420, 960, 1220, 960)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="GuardShack" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(1300, 120, 1520, 120, 1520, 300, 1300, 300)
+metadata/blocker = true
+metadata/blocks_sight = true
+
+[node name="FloodlightPole" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(1172, 408, 1188, 408, 1188, 422, 1172, 422)
+metadata/blocker = true
+
+[node name="RadioCrate" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(1259, 300, 1301, 300, 1301, 322, 1259, 322)
+metadata/blocker = true
+
+[node name="DogPen" type="Polygon2D" parent="WalkArea"]
+color = Color(1, 0.3, 0.2, 0.35)
+polygon = PackedVector2Array(1526, 320, 1580, 320, 1580, 420, 1526, 420)
+metadata/blocker = true
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="Actors" instance=ExtResource("3_player")]
+position = Vector2(200, 1178)
+
+[node name="Start" type="Marker2D" parent="."]
+position = Vector2(200, 1178)
+
+[node name="TapController" type="Node2D" parent="."]
+script = ExtResource("4_tap")
+player_path = NodePath("../Actors/Player")
+marker_scene = ExtResource("5_marker")
+
+[node name="GameCamera" type="Camera2D" parent="."]
+zoom = Vector2(1.6, 1.6)
+limit_left = 0
+limit_top = 0
+limit_right = 1600
+limit_bottom = 1200
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+script = ExtResource("6_cam")
+follow_path = NodePath("../Actors/Player")
+bounds_sprite_path = NodePath("../Map")
