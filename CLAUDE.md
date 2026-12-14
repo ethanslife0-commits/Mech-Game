@@ -7,8 +7,7 @@ keep replies short, and don't assume they know Godot or git terms.
 The design doc is the Google Doc "2d Mechanic Game" (story, characters, mechanics, extra
 voice lines). Docs in this repo: `README.md` (how to run), `docs/SYSTEMS.md` (how systems fit
 together; read before adding a system), `docs/CHAPTER1_PLAN.md` (Chapter 1 contracts,
-map coordinates, prices), `docs/WEB_BUILD.md` (browser build for itch.io),
-`docs/FRIEND_SETUP.md` (setting up a new teammate).
+map coordinates, prices), `docs/WEB_BUILD.md` (browser build for itch.io).
 
 ## Rules
 
