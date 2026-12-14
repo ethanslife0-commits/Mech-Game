@@ -211,6 +211,10 @@ func add_sign(id: String, text: String, rect: Rect2, font_size := 110, color := 
 	var font := FontVariation.new()
 	font.base_font = ThemeDB.fallback_font
 	font.variation_embolden = 1.3
+	# Shrink the letters until the words fit inside the sign's panel, with a margin each side.
+	var room := rect.size.x * 0.92
+	while font_size > 20 and _sign_width(text, font, font_size) > room:
+		font_size -= 2
 	var letters: Array[Label] = []
 	for ch in text:
 		var l := Label.new()
@@ -224,6 +228,14 @@ func add_sign(id: String, text: String, rect: Rect2, font_size := 110, color := 
 		row.add_child(l)
 		letters.append(l)
 	return letters
+
+
+## How wide a row of sign letters is, outlines included.
+func _sign_width(text: String, font: Font, font_size: int) -> float:
+	var w := 0.0
+	for ch in text:
+		w += font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	return w + font_size / 6.0
 
 
 ## Makes one sign letter fall to the ground (Scene 1's ending).
