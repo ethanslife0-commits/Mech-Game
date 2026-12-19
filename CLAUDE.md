@@ -33,6 +33,8 @@ map coordinates, prices), `docs/WEB_BUILD.md` (browser build for itch.io).
 - `scripts/business/`: customers, quotes, jobs. `scripts/office/`: the office desk menus and
   upgrades. `scripts/night/`: stealth night missions. `scripts/hangout/`: Lucky's.
   `scripts/minigames/`: the repair mini-games. `scripts/build/`: placing equipment.
+- `scripts/debug/`: the admin panel (F1, or the ADMIN button; F2 = output) for testing. Not in exported
+  games. When a scene gives the player something new, add it to `AFTER` in `story_jump.gd`.
 - `tools/`: Python scripts that generate art and sounds (need Pillow). `tests/`: automated checks.
 
 ## Testing
@@ -45,7 +47,7 @@ on the owner's PC; on another PC, find where Godot was unzipped (ask if unsure).
   `<godot> --headless --path . --import`
 - Compile check (every script parses): `<godot> --headless --path . res://tests/compile_check.tscn`
 - Tests print `RESULT: PASS/FAIL`. Headless: walk_test, cleanup_test, reach_check,
-  story_scenes_test, chapter_test, business_test, night_test, office_test, minigame_test.
+  story_scenes_test, chapter_test, business_test, night_test, office_test, minigame_test, admin_test.
   Add `--path . --resolution 1280x720` instead of `--headless` to get screenshots in
   `tests/output/`; look at them to check that things look right.
 - Run tests one or two at a time; several at once slows them enough to cause false failures.

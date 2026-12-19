@@ -175,7 +175,7 @@ func _next_target() -> Node2D:
 
 
 func _point_at_rest() -> void:
-	if not is_instance_valid(player) or not is_instance_valid(_panel):
+	if not is_instance_valid(player) or not player.is_inside_tree() or not is_instance_valid(_panel):
 		return
 	var to_screen := player.get_viewport().get_canvas_transform()
 	# The box in the corner can cover the workbench, so let it fade when something's behind it.
@@ -190,7 +190,7 @@ func _point_at_rest() -> void:
 		return
 	var screen := d.ui_root().get_viewport_rect().size
 	var want: Vector2 = to_screen * (target.global_position + Vector2(0, -64))
-	var at := want.clamp(Vector2(60, 60), screen - Vector2(60, 60))
+	var at := want.clamp(Vector2(60, 230), screen - Vector2(60, 60))   # 230: below the HUD boxes
 	var bob := sin(Time.get_ticks_msec() / 140.0) * 7.0
 	if at.is_equal_approx(want):
 		_arrow.rotation = 0.0
