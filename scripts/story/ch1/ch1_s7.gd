@@ -22,6 +22,9 @@ var _bar: ProgressBar
 var _count: Label
 var _hands: Label
 var _carry_icons: Node2D
+## Points at what's left once there isn't much, even when it's off the screen.
+var _arrow: Polygon2D
+const ARROW_FROM := 5
 
 
 func play(director: Director) -> void:
@@ -67,6 +70,7 @@ func play(director: Director) -> void:
 	dress.dumpster.enabled = false
 	dress.tire_stack.enabled = false
 	_panel.queue_free()
+	_arrow.queue_free()
 	GameState.set_flag("ch1_shop_clean")
 	d.face("rob", "player")
 	rob.rig.set_facing(CharacterRig.Facing.DOWN)
@@ -149,6 +153,7 @@ func _is_done() -> bool:
 
 ## "Careful in that corner" when you get near the dark back-left corner of the garage.
 func _tick() -> void:
+	_point_at_rest()
 	if said.has("corner") or not is_instance_valid(player):
 		return
 	if player.global_position.distance_to(Vector2(245, 245)) < 70.0:
@@ -156,8 +161,60 @@ func _tick() -> void:
 		d.bark("rob", "Careful in that corner. Something lives there.")
 
 
+## The nearest thing still to do: junk, then the workbench, then emptying your hands.
+func _next_target() -> Node2D:
+	var best: Node2D = null
+	for j in dress.junk_left():
+		if best == null or j.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position):
+			best = j
+	if best != null and carried.size() < CARRY_MAX:
+		return best
+	if not carried.is_empty():
+		return dress.dumpster if "trash" in carried else dress.tire_stack
+	return null if dress.workbench.is_clear() else dress.workbench
+
+
+func _point_at_rest() -> void:
+	if not is_instance_valid(player) or not is_instance_valid(_panel):
+		return
+	var to_screen := player.get_viewport().get_canvas_transform()
+	# The box in the corner can cover the workbench, so let it fade when something's behind it.
+	var target := _next_target()
+	var box := _panel.get_global_rect().grow(30.0)
+	var behind := box.has_point(to_screen * player.global_position)
+	if target:
+		behind = behind or box.has_point(to_screen * (target.global_position + Vector2(0, -30)))
+	_panel.modulate.a = move_toward(_panel.modulate.a, 0.25 if behind else 1.0, 0.06)
+	_arrow.visible = target != null and total - _done_count() <= ARROW_FROM
+	if not _arrow.visible:
+		return
+	var screen := d.ui_root().get_viewport_rect().size
+	var want: Vector2 = to_screen * (target.global_position + Vector2(0, -64))
+	var at := want.clamp(Vector2(60, 60), screen - Vector2(60, 60))
+	var bob := sin(Time.get_ticks_msec() / 140.0) * 7.0
+	if at.is_equal_approx(want):
+		_arrow.rotation = 0.0
+		_arrow.position = at + Vector2(0, bob)
+	else:   # off the screen: sit at the edge and point that way
+		_arrow.rotation = (want - at).angle() - PI / 2.0
+		_arrow.position = at + (want - at).normalized() * bob
+
+
 # ================================================================ HUD
 func _build_hud() -> void:
+	_arrow = Polygon2D.new()
+	_arrow.name = "CleanupArrow"
+	_arrow.polygon = PackedVector2Array([Vector2(-24, -22), Vector2(24, -22), Vector2(0, 22)])
+	_arrow.color = UIStyle.ORANGE
+	_arrow.visible = false
+	var edge := Line2D.new()
+	edge.points = _arrow.polygon
+	edge.closed = true
+	edge.width = 5.0
+	edge.joint_mode = Line2D.LINE_JOINT_ROUND
+	edge.default_color = UIStyle.INK
+	_arrow.add_child(edge)
+	d.ui_root().add_child(_arrow)
 	_panel = PanelContainer.new()
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_theme_stylebox_override("panel", UIStyle.box(Color(0.08, 0.1, 0.17, 0.9), 18, 4, 0))
@@ -191,6 +248,8 @@ func _refresh() -> void:
 	_bar.max_value = total
 	_bar.value = done
 	_count.text = "%d / %d cleaned" % [done, total]
+	if dress.junk_left().is_empty() and not dress.workbench.is_clear():
+		_count.text = "1 left: the old workbench"
 	_hands.text = "Carrying: %d / %d" % [carried.size(), CARRY_MAX]
 	_hands.add_theme_color_override("font_color", Color("ff8a7a") if carried.size() >= CARRY_MAX else UIStyle.CREAM)
 	# what you're carrying, stacked over your head
@@ -209,7 +268,7 @@ func _update_hint() -> void:
 	if carried.size() >= CARRY_MAX:
 		d.show_hint("Hands full! Trash goes in the dumpster, tires on the tire stack (back corner of the lot).")
 	elif dress.junk_left().is_empty() and not dress.workbench.is_clear():
-		d.show_hint("Dig out Reggie's old workbench (back wall of the garage).")
+		d.show_hint("One thing left! Tap Reggie's old workbench (back wall of the garage) a few times to dig it out.")
 	elif dress.junk_left().is_empty() and not carried.is_empty():
 		d.show_hint("Take the last of it to the dumpster and the tire stack.")
 	else:
