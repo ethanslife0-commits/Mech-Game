@@ -101,6 +101,18 @@ func set_time(h: int, m := 0, next_day := false) -> void:
 	hour_changed.emit(hour())
 
 
+## Sit and wait: let up to `minutes` pass at once (cars in the bay finish, customers
+## arrive) but never past closing time. Returns how many minutes actually passed.
+func wait(minutes: int) -> int:
+	if not is_shop_hours():
+		return 0
+	var n := mini(minutes, CLOSE_HOUR * 60 - GameState.minute)
+	for i in n:
+		_tick()
+	_acc = 0.0
+	return n
+
+
 ## Go to sleep: 7 AM the next day.
 func sleep() -> void:
 	if GameState.minute >= OPEN_HOUR * 60:

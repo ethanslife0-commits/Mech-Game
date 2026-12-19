@@ -319,7 +319,26 @@ func _build_sidebar() -> Control:
 		b.add_child(badge)
 		tabs.add_child(b)
 		_tab_buttons[id] = b
+	# Sit in the desk chair and let an hour go by (not at Lucky's, not during the tutorial).
+	if heading == "Office" and GameState.has_flag("clock_on"):
+		var w := UIStyle.button("Wait 1 Hour", UIStyle.CREAM, 28)
+		w.name = "WaitHour"
+		w.focus_mode = Control.FOCUS_NONE
+		w.pressed.connect(_wait_hour)
+		side.add_child(w)
 	return side
+
+
+func _wait_hour() -> void:
+	if not _close.visible:
+		return
+	var n := Clock.wait(60)
+	if n <= 0:
+		tell("The shop's closed. Go home and sleep.", true)
+		return
+	Audio.play("ui_open", -8.0, 0.0)
+	tell("You kick back for a while. It's %s." % Clock.time_text())
+	_refresh_side()
 
 
 func _build_page_area() -> Control:

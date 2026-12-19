@@ -56,6 +56,7 @@ const UPGRADES := {
 ## Repair jobs. parts = stock used. minigames = played in order (see MiniGames).
 ## fair = the price a customer thinks is right (quotes are judged against it).
 ## minutes = in-game time the car spends in the bay. unlock = flag needed to offer it.
+## lift = true: only offered once the Car Lift is bought (work under the car).
 ## heat = added when done (after-hours and odd jobs).
 const JOBS := {
 	# Small jobs (after Scene 12)
@@ -81,7 +82,7 @@ const JOBS := {
 	"belt_replace": {"name": "Belt Replacement", "parts": {"belt": 1}, "minigames": ["socket", "swap"],
 		"fair": 120, "minutes": 60, "respect": 3, "unlock": "engine_work", "kind": "engine"},
 	"brake_replace": {"name": "Brake Pads", "parts": {"brake_pads": 1}, "minigames": ["socket", "swap"],
-		"fair": 150, "minutes": 60, "respect": 3, "unlock": "engine_work", "kind": "engine"},
+		"fair": 150, "minutes": 60, "respect": 3, "unlock": "engine_work", "kind": "engine", "lift": true},
 	"windshield_repair": {"name": "Windshield Chip Repair", "parts": {"windshield_resin": 1},
 		"minigames": ["inspect", "drain_fill"], "fair": 70, "minutes": 30, "respect": 2,
 		"unlock": "engine_work", "kind": "engine"},
@@ -98,7 +99,7 @@ const JOBS := {
 		"fair": 35, "minutes": 10, "respect": 1, "unlock": "engine_work", "kind": "engine"},
 	"exhaust_replace": {"name": "Exhaust Replacement", "parts": {"exhaust_pipe": 1},
 		"minigames": ["socket", "swap"], "fair": 180, "minutes": 60, "respect": 3,
-		"unlock": "engine_work", "kind": "engine"},
+		"unlock": "engine_work", "kind": "engine", "lift": true},
 	# Dante's odd jobs (after Scene 13). Dante pays, the customer doesn't.
 	"odd_free_repair": {"name": "Free Repair (Dante)", "parts": {"oil": 1, "oil_filter": 1},
 		"minigames": ["inspect", "socket", "swap"], "fair": 150, "minutes": 45, "respect": 4, "heat": 0,
@@ -162,7 +163,11 @@ static func parts_cost(job_id: String) -> int:
 
 
 static func job_unlocked(job_id: String) -> bool:
-	var u: String = JOBS.get(job_id, {}).get("unlock", "")
+	var job: Dictionary = JOBS.get(job_id, {})
+	# Deeper repairs need the car up in the air: no lift, no such customers.
+	if job.get("lift", false) and not upgrade_owned("lift"):
+		return false
+	var u: String = job.get("unlock", "")
 	return u == "" or GameState.has_flag(u)
 
 
