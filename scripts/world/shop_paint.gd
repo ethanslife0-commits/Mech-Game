@@ -4,8 +4,9 @@ extends Node2D
 ## painted parking lines out in the lot. Each one shows up when its upgrade is bought.
 ## The color pick is saved in GameState.flags["floor_color"].
 
-const FLOOR_POLY := [Vector2(262, 228), Vector2(772, 228), Vector2(772, 340), Vector2(676, 340),
-	Vector2(676, 524), Vector2(234, 524)]
+## The whole garage room (x 212-790, y 200-650) without the office corner.
+const FLOOR_POLY := [Vector2(218, 206), Vector2(784, 206), Vector2(784, 352), Vector2(694, 352),
+	Vector2(694, 646), Vector2(218, 646)]
 ## id -> [button label, paint color]. Drawn a little see-through so the map's shading shows.
 const COLORS := {
 	"gray": ["Gray", Color(0.50, 0.53, 0.58, 0.88)],
@@ -45,19 +46,18 @@ func _draw() -> void:
 
 
 func _draw_lot_lines() -> void:
-	# One painted space per bay lane, in line with the bay door.
+	# One painted space per bay lane, in front of the bay door (open at the top).
 	for lane in ShopLot.LANES.size():
 		var x: float = ShopLot.LANES[lane].x
-		draw_rect(Rect2(x - 100, 690, 200, 200), LINE, false, 4.0)
-		draw_line(Vector2(x - 100, 890), Vector2(x + 100, 890), LINE, 4.0)
+		draw_polyline(PackedVector2Array([Vector2(x - 90, 690), Vector2(x - 90, 880),
+			Vector2(x + 90, 880), Vector2(x + 90, 690)]), LINE, 4.0)
 		# Stop bar where the front wheels go.
 		draw_line(Vector2(x - 60, 700), Vector2(x + 60, 700), FIRE, 6.0)
-	# A row of visitor stalls at the back of the lot.
-	for i in 5:
-		var sx: float = 880.0 + i * 88.0
-		draw_line(Vector2(sx, 215), Vector2(sx, 330), LINE, 4.0)
-	draw_line(Vector2(880, 330), Vector2(1320, 330), LINE, 4.0)
-	# Yellow dashes marking the walkway to the office door.
-	for j in 6:
-		var y: float = 560.0 + j * 28.0
-		draw_line(Vector2(792, y), Vector2(792, y + 14), FIRE, 4.0)
+	# A row of visitor stalls along the bottom of the lot, open to the street.
+	for i in 6:
+		var sx: float = 900.0 + i * 80.0
+		draw_line(Vector2(sx, 770), Vector2(sx, 870), LINE, 4.0)
+	# Yellow dashes from the office's lot door out to where customers wait.
+	for j in 5:
+		var dx: float = 884.0 + j * 18.0
+		draw_line(Vector2(dx, 600), Vector2(dx + 9, 600), FIRE, 4.0)
