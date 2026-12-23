@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "settings": {
+    "reputation_start": 50,
+    "reputation_min": 0,
+    "reputation_max": 100,
+    "skip_reputation_penalty": 1,
+    "quote_variance": 0.2,
+    "office_staff_name": "Office Lady (rename me)"
+  },
+  "customers": [
+    {
+      "id": "deb_cruiser",
+      "name": "Officer Deb Kowalski",
+      "vehicle": "Old patrol cruiser",
+      "call_lines": [
+        "It whines when I turn the wheel, and then it runs hot sitting at a light. Probably the radio.",
+        "I'm off shift at six. Don't make me walk home."
+      ],
+      "true_fault": "water_pump",
+      "symptom_accuracy": 0.6,
+      "true_cost": { "parts": 140, "labor": 90 },
+      "patience": 2,
+      "price_tolerance": 1.0,
+      "trust_weight": 1.0,
+      "replies": {
+        "accepted": "Fair enough. Bring it in tonight.",
+        "too_high": "That's more than I make in a week. No.",
+        "skipped": "Guess I'll call somebody else."
+      }
+    },
+    {
+      "id": "june_van",
+      "name": "June Holloway",
+      "vehicle": "Diner delivery van",
+      "call_lines": [
+        "Dies at every red light and coughs when it's cold. Started right after I filled up on Route 9.",
+        "I can pay in cash or pie, whichever you'd rather."
+      ],
+      "true_fault": "fuel_pump",
+      "symptom_accuracy": 0.5,
+      "true_cost": { "parts": 180, "labor": 120 },
+      "patience": 3,
+      "price_tolerance": 1.0,
+      "trust_weight": 1.2,
+      "replies": {
+        "accepted": "Done. I'll have a plate waiting.",
+        "too_high": "Honey, I remember who overcharged me.",
+        "skipped": "Well, I'll try again tomorrow."
+      }
+    },
+    {
+      "id": "dante_coupe",
+      "name": "Dante Rhythms",
+      "vehicle": "Black coupe with tinted windows",
+      "call_lines": [
+        "Something ticks when I hit the gas. You hear it? I need it quiet. Fast.",
+        "Money's not the issue. Don't ask where I'm driving."
+      ],
+      "true_fault": "valves",
+      "symptom_accuracy": 0.4,
+      "true_cost": { "parts": 450, "labor": 600 },
+      "patience": 1,
+      "price_tolerance": 2.0,
+      "trust_weight": 1.5,
+      "replies": {
+        "accepted": "Good. Someone who understands.",
+        "too_high": "Even I have a limit. Try again.",
+        "skipped": "I won't wait twice."
+      }
+    },
+    {
+      "id": "marco_lowrider",
+      "name": "Marco \"Low Life\" Vega",
+      "vehicle": "Candy-paint lowrider",
+      "call_lines": [
+        "Back end bounces and one side sits low. Car show is Saturday, bro, I need it right.",
+        "Don't touch the paint. I mean it."
+      ],
+      "true_fault": "shocks",
+      "symptom_accuracy": 0.8,
+      "true_cost": { "parts": 220, "labor": 140 },
+      "patience": 2,
+      "price_tolerance": 1.2,
+      "trust_weight": 1.0,
+      "replies": {
+        "accepted": "That's what I'm talking about.",
+        "too_high": "Nah, I know guys who'd do it cheaper.",
+        "skipped": "I'll tell everybody you ghosted me."
+      }
+    },
+    {
+      "id": "albright_wagon",
+      "name": "Mr. Albright",
+      "vehicle": "Station wagon",
+      "call_lines": [
+        "It grinds when I start it and then sometimes there's nothing but clicking. I think it's the starter.",
+        "I've owned it since 1998. It has never done this."
+      ],
+      "true_fault": "battery",
+      "symptom_accuracy": 0.5,
+      "true_cost": { "parts": 110, "labor": 40 },
+      "patience": 3,
+      "price_tolerance": 0.9,
+      "trust_weight": 1.0,
+      "replies": {
+        "accepted": "Well, if you say so.",
+        "too_high": "For a battery? I could buy two.",
+        "skipped": "I'll ask my nephew."
+      }
+    },
+    {
+      "id": "ray_boxtruck",
+      "name": "Ray the Trucker",
+      "vehicle": "Box truck",
+      "call_lines": [
+        "Clutch pedal goes soft and it slips on hills. I've got a load due Thursday.",
+        "Don't tell me it's the transmission. Tell me it's not the transmission."
+      ],
+      "true_fault": "clutch",
+      "symptom_accuracy": 0.85,
+      "true_cost": { "parts": 380, "labor": 420 },
+      "patience": 2,
+      "price_tolerance": 1.3,
+      "trust_weight": 1.1,
+      "replies": {
+        "accepted": "Do it. I'll pay when I'm back on the road.",
+        "too_high": "I can't eat that. Try again.",
+        "skipped": "Time's money. I'm gone."
+      }
+    },
+    {
+      "id": "okafor_minivan",
+      "name": "Mrs. Okafor",
+      "vehicle": "Minivan",
+      "call_lines": [
+        "The steering feels loose and the front tire is wearing down on the inside edge.",
+        "I have three kids in this van. Please be honest with me."
+      ],
+      "true_fault": "tie_rods",
+      "symptom_accuracy": 0.75,
+      "true_cost": { "parts": 90, "labor": 110 },
+      "patience": 3,
+      "price_tolerance": 1.0,
+      "trust_weight": 1.3,
+      "replies": {
+        "accepted": "Thank you. I'll tell the other moms.",
+        "too_high": "That feels like too much. I'll look around.",
+        "skipped": "I'm worried now."
+      }
+    },
+    {
+      "id": "jordan_hatchback",
+      "name": "Jordan",
+      "vehicle": "Beat-up hatchback",
+      "call_lines": [
+        "My lights flicker and the radio cuts out. I'm pretty sure the radio's broken?",
+        "I'm a student. Like, really a student."
+      ],
+      "true_fault": "fuses_relays",
+      "symptom_accuracy": 0.3,
+      "true_cost": { "parts": 30, "labor": 50 },
+      "patience": 1,
+      "price_tolerance": 0.7,
+      "trust_weight": 0.8,
+      "replies": {
+        "accepted": "Wait, that's it? Okay, yes please.",
+        "too_high": "I can't afford that. Sorry.",
+        "skipped": "Never mind then."
+      }
+    }
+  ]
+}

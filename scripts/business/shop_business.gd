@@ -128,7 +128,8 @@ func _tick_visit(v: CustomerVisit) -> void:
 				if v.lane == 0 and apprentice and apprentice.mode != Apprentice.Mode.LUNCH:
 					apprentice.speak(BizLines.EMPLOYEE_CUSTOMER)
 			if v.waited >= v.patience:
-				v.person.mutter(BizLines.WAITING_GIVE_UP, v.voice)
+				var gone := NamedCustomers.reply(v.named(), "skipped", BizLines.WAITING_GIVE_UP)
+				v.person.mutter(gone, v.voice)
 				GameState.add_respect(-1)
 				_leave(v)
 				return
@@ -218,6 +219,16 @@ func _try_arrivals() -> void:
 
 
 func _walk_in(lane: int) -> void:
+	if randf() < NamedCustomers.CHANCE and not _named_in_lot():
+		var c := NamedCustomers.pick()
+		if not c.is_empty():
+			var nv := make_visit(NamedCustomers.job_of(c), {}, lane)
+			nv.named_id = String(c.id)
+			nv.regular = {}
+			nv.patience = NamedCustomers.patience_minutes(c)
+			nv.drop_line = String((c.get("call_lines", [""]) as Array)[0])
+			arrive(nv)
+			return
 	var pick := BizLines.pick_drop_off()
 	if pick.is_empty():
 		return
@@ -228,6 +239,14 @@ func _walk_in(lane: int) -> void:
 		v.tire_sale = true
 		v.count = 4
 	arrive(v)
+
+
+## True if a named customer is already here (so the same face doesn't show up twice at once).
+func _named_in_lot() -> bool:
+	for v in visits:
+		if v.named_id != "":
+			return true
+	return false
 
 
 ## A new customer for a job (not on the map yet: arrive() brings them in).

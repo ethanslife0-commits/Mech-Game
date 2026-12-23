@@ -36,6 +36,8 @@ var mood: float = 0.0
 ## The regular's record if this is a returning customer ({} = a new face).
 var regular: Dictionary = {}
 var cast_id: String = ""
+## A customer from data/customers.json ("" = not one of them).
+var named_id: String = ""
 var look: CharacterAppearance
 var voice: String = "owner1"
 var model: String = "sedan"
@@ -72,7 +74,14 @@ func is_arranged() -> bool:
 func display_name() -> String:
 	if cast_id != "":
 		return Cast.display_name(cast_id)
+	if named_id != "":
+		return String(named().get("name", "Customer"))
 	return "Regular" if not regular.is_empty() else "Customer"
+
+
+## Their entry in data/customers.json ({} if this isn't one of them).
+func named() -> Dictionary:
+	return NamedCustomers.find(named_id) if named_id != "" else {}
 
 
 func job_name() -> String:
@@ -145,7 +154,7 @@ func to_dict() -> Dictionary:
 	return {
 		"id": id, "job": job_id, "count": count, "tire_sale": tire_sale, "line": drop_line,
 		"lane": lane, "state": int(state), "price": price, "fixed_pay": fixed_pay, "payer": payer,
-		"mood": mood, "regular": regular, "cast": cast_id,
+		"mood": mood, "regular": regular, "cast": cast_id, "named": named_id,
 		"look": look.to_dict() if look else {}, "voice": voice, "model": model,
 		"paint": paint.to_html(false), "quality": quality, "minutes_left": minutes_left,
 		"promised": promised, "waited": waited, "patience": patience, "nagged": nagged,
@@ -168,6 +177,7 @@ static func from_dict(d: Dictionary) -> CustomerVisit:
 	v.mood = float(d.get("mood", 0.0))
 	v.regular = d.get("regular", {})
 	v.cast_id = String(d.get("cast", ""))
+	v.named_id = String(d.get("named", ""))
 	v.look = Cast.look(v.cast_id) if v.cast_id != "" else CharacterAppearance.from_dict(d.get("look", {}))
 	v.voice = String(d.get("voice", "owner1"))
 	v.model = String(d.get("model", "sedan"))

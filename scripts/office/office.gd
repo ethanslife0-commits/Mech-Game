@@ -181,6 +181,15 @@ func _refresh_props() -> void:
 	refresh_desk()
 
 
+## Tap a shelf: see its parts and stash your own things on it.
+func _open_shelf(shelf: PartsShelf) -> void:
+	var panel := ShelfPanel.new()
+	panel.uid = shelf.uid
+	panel.title = shelf.shelf_name
+	panel.parts = shelf.parts
+	game.ui.add_child(panel)
+
+
 # ================================================================ placed equipment
 ## Buy a shelf (Equipment) and place it.
 func buy_equipment(id: String) -> void:
@@ -213,6 +222,9 @@ func make_item(id: String, uid: String) -> Node2D:
 		_:
 			var it: Dictionary = Placeables.ITEMS[id]
 			var shelf := PartsShelf.new("back", String(it.look), it.parts, int(it.full_at))
+			shelf.uid = uid
+			shelf.shelf_name = String(it.name)
+			shelf.opened.connect(_open_shelf)
 			shelves.append(shelf)
 			node = shelf
 	node.name = uid
