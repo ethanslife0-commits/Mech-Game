@@ -3,15 +3,15 @@ extends RefCounted
 ## How a customer reacts to a price, and what it does to your respect.
 ## Everything is measured as ratio = your price / the fair price (Economy).
 ##
-##   limit  = 1.10 + 0.25 * respect/100 + mood (+0.10 for regulars, -0.08 when heat >= 60)
+##   limit  = 0.95 + 0.45 * respect/100 + mood (+0.10 for regulars, -0.08 when heat >= 60)
 ##   ratio <= limit                  -> accept
 ##   ratio <= limit + HAGGLE_BAND    -> haggle: they counter at about (limit - 0.05) * fair
 ##   above that                      -> turn it down and leave
-## So with no respect, up to 10% over fair is fine; a well-known honest shop gets away
-## with about 35% over. mood is each customer's own wallet (-0.1 stingy .. +0.1 easygoing).
+## So with no respect, people don't trust you yet: even the fair price gets haggled a
+## little. A well-known honest shop gets away with about 40% over. mood is each customer's own wallet (-0.1 stingy .. +0.1 easygoing).
 
-const ACCEPT_BASE := 1.10
-const RESPECT_BONUS := 0.25
+const ACCEPT_BASE := 0.95
+const RESPECT_BONUS := 0.45
 const REGULAR_BONUS := 0.10
 const HEAT_PENALTY := 0.08
 const HEAT_UNEASY := 60

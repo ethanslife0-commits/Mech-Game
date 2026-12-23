@@ -20,8 +20,9 @@ const PAGES := {
 	"sell": ["Sell Parts", preload("res://scripts/office/tab_sell.gd")],
 	"staff": ["Staff", preload("res://scripts/office/tab_staff.gd")],
 	"dealer": ["Buy Parts", preload("res://scripts/office/tab_dealer.gd")],
+	"wait": ["Wait", preload("res://scripts/office/tab_wait.gd")],
 }
-const OFFICE_TABS := ["upgrades", "parts", "prices", "jobs", "sell", "staff"]
+const OFFICE_TABS := ["upgrades", "parts", "prices", "jobs", "sell", "staff", "wait"]
 const SIDEBAR_WIDTH := 270.0
 
 var heading := "Office"
