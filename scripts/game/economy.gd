@@ -51,6 +51,8 @@ const UPGRADES := {
 	"lights": {"name": "Shop Lights", "cost": 350, "needs": []},
 	"door": {"name": "Garage Door Repair", "cost": 800, "needs": []},
 	"tire_machine": {"name": "Tire Machine", "cost": 1800, "needs": ["upgrade:door"]},
+	"floor_paint": {"name": "Floor Paint", "cost": 400, "needs": []},
+	"lot_lines": {"name": "Parking Lot Lines", "cost": 250, "needs": []},
 }
 
 ## Repair jobs. parts = stock used. minigames = played in order (see MiniGames).
