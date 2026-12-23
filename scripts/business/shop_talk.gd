@@ -72,7 +72,12 @@ func inspect(v: CustomerVisit) -> void:
 	await player_says(v, BizLines.PLAYER_TO_CAR)
 	if v.tire_sale:
 		return
-	await MiniGames.play(biz, "inspect", {"difficulty": 0.1, "title": "Inspect the car"})
+	if v.named_id != "":
+		# Named customers have one real fault: work it out from clues.
+		var fault: String = String(v.named().get("true_fault", ""))
+		await MiniGames.play(biz, "diagnose", {"difficulty": 0.1, "title": "Diagnose the car", "fault": fault})
+	else:
+		await MiniGames.play(biz, "inspect", {"difficulty": 0.1, "title": "Inspect the car"})
 	if randf() < WHO_DID_THIS_CHANCE:
 		await player_says(v, BizLines.PLAYER_WHO_DID_THIS)
 	if v.headline_part() != "":

@@ -8,7 +8,7 @@ extends RefCounted
 ## If that script doesn't exist yet, a stand-in waits a moment and succeeds, so the
 ## rest of the game can be played and tested.
 
-const IDS := ["socket", "drain_fill", "swap", "tire_patch", "pry", "wire", "inspect"]
+const IDS := ["socket", "drain_fill", "swap", "tire_patch", "pry", "wire", "inspect", "diagnose"]
 
 ## Tests set this: every mini-game plays itself (auto_solve) at auto_quality.
 static var auto := false
