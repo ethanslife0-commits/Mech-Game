@@ -19,9 +19,12 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	# Handle and bristles, leaning a little.
-	draw_line(Vector2(6, -34), Vector2(-4, 22), Color("8a6a3c"), 4.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(-14, 22), Vector2(6, 22), Vector2(10, 36), Vector2(-18, 36)]),
-		Color("d1b45a"))
+	# Handle and bristles, leaning a little (dark outline so it shows on any floor).
+	draw_line(Vector2(10, -44), Vector2(-4, 22), Color("2b1d0e"), 9.0)
+	draw_line(Vector2(10, -44), Vector2(-4, 22), Color("b5834a"), 5.0)
+	var bristles := PackedVector2Array([Vector2(-18, 22), Vector2(10, 22), Vector2(16, 44), Vector2(-24, 44)])
+	draw_colored_polygon(bristles, Color("2b1d0e"))
+	draw_colored_polygon(PackedVector2Array([Vector2(-15, 25), Vector2(8, 25), Vector2(12, 41), Vector2(-19, 41)]),
+		Color("e6c75a"))
 
 

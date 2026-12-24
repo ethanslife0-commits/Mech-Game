@@ -15,6 +15,7 @@ extends Node
 ## Story scenes can also build their own customer from the pieces below (Scene 12 does).
 
 ## Patience while waiting to be talked to, in in-game minutes.
+const BroomScript := preload("res://scripts/business/shop_broom.gd")
 const PATIENCE := 120
 const PATIENCE_UNEASY := 80
 ## Odd jobs: who comes, in what car.
@@ -71,8 +72,9 @@ func setup(g: Node) -> void:
 	police.name = "Police"
 	police.y_sort_enabled = true
 	_layer.add_child(police)
-	var broom := ShopBroom.new()
-	broom.position = Vector2(470, 262)
+	var broom: Interactable = BroomScript.new()
+	broom.position = Vector2(470, 300)
+	broom.z_index = 5
 	_layer.add_child(broom)
 	broom.used.connect(_on_broom_used)
 	_restore()
@@ -86,7 +88,7 @@ func _on_broom_used(_by: Node) -> void:
 	if GameState.cleanliness >= 95:
 		director.toast("The shop is already spotless.")
 		return
-	GameState.add_cleanliness(ShopBroom.SWEEP_GAIN)
+	GameState.add_cleanliness(25)
 	Audio.play("trash_drop", -8.0)
 	director.toast("You swept up. The shop is: %s (%d%%)." % [GameState.cleanliness_label(), GameState.cleanliness])
 
