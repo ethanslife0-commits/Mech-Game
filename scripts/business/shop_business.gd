@@ -71,10 +71,24 @@ func setup(g: Node) -> void:
 	police.name = "Police"
 	police.y_sort_enabled = true
 	_layer.add_child(police)
+	var broom := ShopBroom.new()
+	broom.position = Vector2(470, 262)
+	_layer.add_child(broom)
+	broom.used.connect(_on_broom_used)
 	_restore()
 	_refresh_apprentice()
 	Clock.minute_changed.connect(_on_minute)
 	Clock.hour_changed.connect(_on_hour)
+
+
+## Sweeping the shop. A dirty shop makes customers lose patience sooner and costs respect.
+func _on_broom_used(_by: Node) -> void:
+	if GameState.cleanliness >= 95:
+		director.toast("The shop is already spotless.")
+		return
+	GameState.add_cleanliness(ShopBroom.SWEEP_GAIN)
+	Audio.play("trash_drop", -8.0)
+	director.toast("You swept up. The shop is: %s (%d%%)." % [GameState.cleanliness_label(), GameState.cleanliness])
 
 
 func ui_root() -> Control:
@@ -263,6 +277,8 @@ func make_visit(job_id: String, opts := {}, lane := 0) -> CustomerVisit:
 	if uneasy:
 		v.mood -= 0.05
 	v.patience = PATIENCE_UNEASY if uneasy else PATIENCE
+	if GameState.cleanliness < 30:
+		v.patience = int(v.patience * 0.7)   # a filthy shop: they give up sooner
 	var who: Array = ODD_CUSTOMERS.get(job_id, AFTER_HOURS_CUSTOMER if v.kind() == "after_hours" else ["", ""])
 	v.cast_id = String(opts.get("cast", who[0]))
 	v.model = String(opts.get("car", who[1]))
@@ -312,7 +328,8 @@ func arrive(v: CustomerVisit) -> void:
 	car.engine_on = false
 	Audio.play("car_door", -4.0, 0.06)
 	var p := _spawn_person(v, ShopLot.car_door(v.lane, car.center))
-	await p.walk_to(ShopLot.walk_to_lot(v.lane, _wait_spot(v)))
+	# They wait right beside their car (no walking across the lot to the door).
+	await get_tree().create_timer(0.4).timeout
 	if not is_instance_valid(p):
 		return
 	p.face(Vector2.LEFT)
@@ -584,6 +601,11 @@ func settle(v: CustomerVisit, tip := 0) -> int:
 	if int(job.get("heat", 0)) > 0:
 		GameState.add_heat(int(job.heat))
 	GameState.add_stat("jobs_done")
+	GameState.add_cleanliness(-4)   # every job tracks in a little dirt
+	if GameState.cleanliness >= 80:
+		GameState.add_respect(1)
+	elif GameState.cleanliness < 30:
+		GameState.add_respect(-1)
 	if v.kind() == "engine":
 		GameState.add_stat("engine_jobs")
 	if v.kind() == "after_hours":
@@ -729,7 +751,8 @@ func _restore() -> void:
 		visits.append(v)
 		var in_bay := v.state != CustomerVisit.State.WAIT_TALK
 		_spawn_car(v, ShopLot.bay_spot(v.lane) if in_bay else ShopLot.park_spot(v.lane), 0.0)
-		_spawn_person(v, _wait_spot(v)).face(Vector2.LEFT)
+		var stand := ShopLot.car_door(v.lane, ShopLot.park_spot(v.lane)) if not in_bay else _wait_spot(v)
+		_spawn_person(v, stand).face(Vector2.LEFT)
 		if in_bay and v.lane == Placeables.lift_bay() and v.state != CustomerVisit.State.READY:
 			v.car.set_lifted(true)
 			_show_lift(true)

@@ -30,6 +30,8 @@ var playtime: float = 0.0
 var money: int = 0
 var respect: int = 0
 var heat: int = 0
+## How clean the shop is, 0-100. Drops as customers come and go; sweeping brings it back up.
+var cleanliness: int = 80
 ## Shop stock: part id -> count (see Economy.PARTS).
 var stock: Dictionary = {}
 ## Prices the player set: service or part id -> dollars. Missing = Economy's fair price.
@@ -94,6 +96,7 @@ func new_game() -> void:
 	money = 0
 	respect = 0
 	heat = 0
+	cleanliness = 80
 	stock = {}
 	prices = {}
 	stats = {}
@@ -130,6 +133,7 @@ func save_game(record_position := true) -> bool:
 		"money": money,
 		"respect": respect,
 		"heat": heat,
+		"cleanliness": cleanliness,
 		"stock": stock,
 		"prices": prices,
 		"stats": stats,
@@ -173,6 +177,7 @@ func load_game() -> bool:
 	money = int(data.get("money", 0))
 	respect = int(data.get("respect", 0))
 	heat = int(data.get("heat", 0))
+	cleanliness = clampi(int(data.get("cleanliness", 80)), 0, 100)
 	stock = _int_values(data.get("stock", {}))
 	prices = _int_values(data.get("prices", {}))
 	stats = _int_values(data.get("stats", {}))
@@ -231,6 +236,21 @@ func spend(amount: int, reason := "") -> bool:
 func add_respect(n: int) -> void:
 	respect = clampi(respect + n, 0, 100)
 	EventBus.respect_changed.emit(respect)
+
+
+func add_cleanliness(n: int) -> void:
+	cleanliness = clampi(cleanliness + n, 0, 100)
+
+
+## "Spotless", "Tidy", "Messy" or "Filthy".
+func cleanliness_label() -> String:
+	if cleanliness >= 80:
+		return "Spotless"
+	if cleanliness >= 55:
+		return "Tidy"
+	if cleanliness >= 30:
+		return "Messy"
+	return "Filthy"
 
 
 func add_heat(n: int) -> void:
