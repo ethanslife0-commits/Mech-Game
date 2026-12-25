@@ -24,9 +24,43 @@ func _init(shelf_kind := "back", shelf_look := "boxes", shelf_parts: Array = [],
 	capacity = full_at
 
 
+## Emitted when the player taps the shelf (Office opens the stash panel).
+signal opened(shelf: PartsShelf)
+
+var uid := ""
+var shelf_name := "Shelf"
+var _tap: Interactable
+
+
 func _ready() -> void:
 	EventBus.stock_changed.connect(func(_id: String, _n: int) -> void: refresh())
 	_build()
+
+
+## The tappable area, sized to the shelf's footprint (the node is drawn at ~0.56 scale).
+func _make_tap() -> void:
+	if is_instance_valid(_tap):
+		_tap.free()
+	_tap = Interactable.new()
+	_tap.name = "Tap"
+	_tap.display_name = shelf_name
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	var point := Marker2D.new()
+	point.name = "InteractPoint"
+	if kind == "side":
+		rect.size = Vector2(57, 286)
+		shape.position = Vector2(0, -143)
+		point.position = Vector2(80, -70)
+	else:
+		rect.size = Vector2(286, 110)
+		shape.position = Vector2(0, -55)
+		point.position = Vector2(0, 80)
+	shape.shape = rect
+	_tap.add_child(shape)
+	_tap.add_child(point)
+	_tap.used.connect(func(_by: Node) -> void: opened.emit(self))
+	add_child(_tap)
 
 
 ## Turn it front-on ("back", against a back wall) or sideways ("side").
@@ -57,6 +91,7 @@ func _build() -> void:
 		for y in [-84, -56, -28, -4]:
 			Blockout.rect(block, Rect2(-70, y, 140, 6), Color("a57a4c"))
 
+	_make_tap()
 	var items_tex := Blockout.art("shelf_items_" + look)
 	if items_tex:
 		_items_art = Blockout.standing_sprite(self, items_tex)

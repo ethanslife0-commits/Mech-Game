@@ -138,5 +138,5 @@ static func pick_drop_off() -> Array:
 static func _offerable(job: String) -> bool:
 	if job == "tire_sale":
 		return Economy.job_unlocked("tire_install")
-	return Economy.JOBS.has(job) and Economy.job_unlocked(job) \
+	return Economy.JOBS.has(job) and Economy.job_unlocked(job) and not Economy.JOBS[job].get("named", false) \
 		and Economy.JOBS[job].kind in ["basic", "tires", "engine"]

@@ -51,6 +51,8 @@ const UPGRADES := {
 	"lights": {"name": "Shop Lights", "cost": 350, "needs": []},
 	"door": {"name": "Garage Door Repair", "cost": 800, "needs": []},
 	"tire_machine": {"name": "Tire Machine", "cost": 1800, "needs": ["upgrade:door"]},
+	"floor_paint": {"name": "Floor Paint", "cost": 400, "needs": []},
+	"lot_lines": {"name": "Parking Lot Lines", "cost": 250, "needs": []},
 }
 
 ## Repair jobs. parts = stock used. minigames = played in order (see MiniGames).
@@ -58,6 +60,7 @@ const UPGRADES := {
 ## minutes = in-game time the car spends in the bay. unlock = flag needed to offer it.
 ## lift = true: only offered once the Car Lift is bought (work under the car).
 ## heat = added when done (after-hours and odd jobs).
+## needs_lift = deeper work: not offered until the Car Lift is bought.
 const JOBS := {
 	# Small jobs (after Scene 12)
 	"oil_change": {"name": "Oil Change", "parts": {"oil": 1, "oil_filter": 1},
@@ -82,7 +85,8 @@ const JOBS := {
 	"belt_replace": {"name": "Belt Replacement", "parts": {"belt": 1}, "minigames": ["socket", "swap"],
 		"fair": 120, "minutes": 60, "respect": 3, "unlock": "engine_work", "kind": "engine"},
 	"brake_replace": {"name": "Brake Pads", "parts": {"brake_pads": 1}, "minigames": ["socket", "swap"],
-		"fair": 150, "minutes": 60, "respect": 3, "unlock": "engine_work", "kind": "engine", "lift": true},
+		"fair": 150, "minutes": 60, "respect": 3, "unlock": "engine_work", "needs_lift": true,
+		"kind": "engine"},
 	"windshield_repair": {"name": "Windshield Chip Repair", "parts": {"windshield_resin": 1},
 		"minigames": ["inspect", "drain_fill"], "fair": 70, "minutes": 30, "respect": 2,
 		"unlock": "engine_work", "kind": "engine"},
@@ -92,14 +96,14 @@ const JOBS := {
 		"fair": 140, "minutes": 20, "respect": 2, "unlock": "engine_work", "kind": "engine"},
 	"alternator_repair": {"name": "Alternator Repair", "parts": {"alternator": 1},
 		"minigames": ["socket", "swap", "wire"], "fair": 260, "minutes": 90, "respect": 4,
-		"unlock": "engine_work", "kind": "engine"},
+		"unlock": "engine_work", "needs_lift": true, "kind": "engine"},
 	"coolant_replace": {"name": "Coolant Flush", "parts": {"coolant": 1}, "minigames": ["drain_fill"],
 		"fair": 90, "minutes": 40, "respect": 2, "unlock": "engine_work", "kind": "engine"},
 	"air_filter": {"name": "Air Filter", "parts": {"air_filter": 1}, "minigames": ["swap"],
 		"fair": 35, "minutes": 10, "respect": 1, "unlock": "engine_work", "kind": "engine"},
 	"exhaust_replace": {"name": "Exhaust Replacement", "parts": {"exhaust_pipe": 1},
 		"minigames": ["socket", "swap"], "fair": 180, "minutes": 60, "respect": 3,
-		"unlock": "engine_work", "kind": "engine", "lift": true},
+		"unlock": "engine_work", "needs_lift": true, "kind": "engine"},
 	# Dante's odd jobs (after Scene 13). Dante pays, the customer doesn't.
 	"odd_free_repair": {"name": "Free Repair (Dante)", "parts": {"oil": 1, "oil_filter": 1},
 		"minigames": ["inspect", "socket", "swap"], "fair": 150, "minutes": 45, "respect": 4, "heat": 0,
@@ -110,6 +114,27 @@ const JOBS := {
 	"odd_crazy": {"name": "GPS Removal", "parts": {}, "minigames": ["wire", "pry"],
 		"fair": 120, "minutes": 40, "respect": 1, "heat": 1,
 		"unlock": "odd_jobs", "kind": "odd", "event": "first_odd_job:crazy"},
+	# Named customers (data/customers.json). Only they bring these in: "named" keeps them out of
+	# the random walk-ins. fair = the real parts + labor cost from the customer file.
+	"named_water_pump": {"name": "Water Pump", "parts": {}, "minigames": ["inspect", "socket", "swap"],
+		"fair": 230, "minutes": 90, "respect": 3, "unlock": "open_for_business", "kind": "engine", "named": true},
+	"named_fuel_pump": {"name": "Fuel Pump", "parts": {}, "minigames": ["inspect", "socket", "swap"],
+		"fair": 300, "minutes": 100, "respect": 3, "unlock": "open_for_business", "kind": "engine", "named": true},
+	"named_valves": {"name": "Valve Job", "parts": {}, "minigames": ["inspect", "socket", "swap", "socket"],
+		"fair": 1050, "minutes": 180, "respect": 4, "unlock": "open_for_business", "needs_lift": true,
+		"kind": "engine", "named": true},
+	"named_shocks": {"name": "Shocks", "parts": {}, "minigames": ["socket", "swap"],
+		"fair": 360, "minutes": 90, "respect": 3, "unlock": "open_for_business", "needs_lift": true,
+		"kind": "engine", "named": true},
+	"named_battery": {"name": "Battery", "parts": {}, "minigames": ["socket", "swap"],
+		"fair": 150, "minutes": 30, "respect": 2, "unlock": "open_for_business", "kind": "engine", "named": true},
+	"named_clutch": {"name": "Clutch", "parts": {}, "minigames": ["inspect", "socket", "swap", "socket"],
+		"fair": 800, "minutes": 180, "respect": 4, "unlock": "open_for_business", "needs_lift": true,
+		"kind": "engine", "named": true},
+	"named_tie_rods": {"name": "Tie Rods", "parts": {}, "minigames": ["socket", "swap"],
+		"fair": 200, "minutes": 60, "respect": 3, "unlock": "open_for_business", "kind": "engine", "named": true},
+	"named_fuses_relays": {"name": "Fuses & Relays", "parts": {}, "minigames": ["wire"],
+		"fair": 80, "minutes": 30, "respect": 2, "unlock": "open_for_business", "kind": "engine", "named": true},
 	# After hours (after Scene 18). Pays well, adds heat.
 	"vin_change": {"name": "VIN Change", "parts": {"blank_plate": 1}, "minigames": ["pry", "wire"],
 		"fair": 600, "minutes": 60, "respect": 0, "heat": 12, "unlock": "after_hours", "kind": "after_hours"},
@@ -120,7 +145,8 @@ const JOBS := {
 	"dark_tint": {"name": "Dark Tint", "parts": {"tint_film": 1}, "minigames": ["swap", "inspect"],
 		"fair": 180, "minutes": 40, "respect": 0, "heat": 4, "unlock": "after_hours", "kind": "after_hours"},
 	"loud_exhaust": {"name": "Loud Exhaust", "parts": {"loud_muffler": 1}, "minigames": ["socket", "swap"],
-		"fair": 240, "minutes": 50, "respect": 0, "heat": 4, "unlock": "after_hours", "kind": "after_hours"},
+		"fair": 240, "minutes": 50, "respect": 0, "heat": 4, "unlock": "after_hours",
+		"needs_lift": true, "kind": "after_hours"},
 }
 
 ## Night runs (junkyard). Heat when a guard spots you, and how many cars have loot.
@@ -163,11 +189,9 @@ static func parts_cost(job_id: String) -> int:
 
 
 static func job_unlocked(job_id: String) -> bool:
-	var job: Dictionary = JOBS.get(job_id, {})
-	# Deeper repairs need the car up in the air: no lift, no such customers.
-	if job.get("lift", false) and not upgrade_owned("lift"):
+	if JOBS.get(job_id, {}).get("needs_lift", false) and not upgrade_owned("lift"):
 		return false
-	var u: String = job.get("unlock", "")
+	var u: String = JOBS.get(job_id, {}).get("unlock", "")
 	return u == "" or GameState.has_flag(u)
 
 

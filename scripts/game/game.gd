@@ -136,6 +136,13 @@ func _build_hud() -> void:
 	menu.custom_minimum_size = Vector2(UIStyle.TAP, UIStyle.TAP)
 	menu.pressed.connect(_open_pause)
 	corner.add_child(menu)
+	var admin := AdminPanel.new()
+	root.add_child(admin)
+	var dev := UIStyle.button("DEV", UIStyle.GREY, 24)
+	dev.custom_minimum_size = Vector2(UIStyle.TAP, UIStyle.TAP)
+	dev.pressed.connect(admin.toggle)
+	corner.add_child(dev)
+	corner.move_child(dev, 0)
 
 	_pause = ColorRect.new()
 	(_pause as ColorRect).color = Color(0, 0, 0, 0.6)

@@ -57,7 +57,13 @@ func walk_in(v: CustomerVisit) -> bool:
 	if not v.regular.is_empty():
 		await customer_says(v, BizLines.REGULAR_HELLO.pick_random())
 	await customer_says(v, v.drop_line)
+	if v.named_id != "":
+		var lines: Array = v.named().get("call_lines", [])
+		for i in range(1, lines.size()):
+			await customer_says(v, String(lines[i]))
 	await inspect(v)
+	if v.named_id != "":
+		await player_says(v, "Alright. It's the %s." % v.job_name().to_lower())
 	return await quote(v)
 
 
@@ -66,7 +72,12 @@ func inspect(v: CustomerVisit) -> void:
 	await player_says(v, BizLines.PLAYER_TO_CAR)
 	if v.tire_sale:
 		return
-	await MiniGames.play(biz, "inspect", {"difficulty": 0.1, "title": "Inspect the car"})
+	if v.named_id != "":
+		# Named customers have one real fault: work it out from clues.
+		var fault: String = String(v.named().get("true_fault", ""))
+		await MiniGames.play(biz, "diagnose", {"difficulty": 0.1, "title": "Diagnose the car", "fault": fault})
+	else:
+		await MiniGames.play(biz, "inspect", {"difficulty": 0.1, "title": "Inspect the car"})
 	if randf() < WHO_DID_THIS_CHANCE:
 		await player_says(v, BizLines.PLAYER_WHO_DID_THIS)
 	if v.headline_part() != "":
@@ -98,11 +109,12 @@ func quote(v: CustomerVisit, tutorial := false) -> bool:
 		v.price = offered
 		await player_says(v, BizLines.PLAYER_QUOTE)
 		var j := QuoteJudge.judge(offered, v.fair_price(), GameState.respect, v.mood,
-			not v.regular.is_empty(), GameState.heat)
+			not v.regular.is_empty(), GameState.heat, v.named())
 		var ratio: float = j.ratio
+		var named := v.named()
 		match String(j.verdict):
 			"accept":
-				await customer_says(v, _accept_line(ratio))
+				await customer_says(v, NamedCustomers.reply(named, "accepted", _accept_line(ratio)))
 				_remember_price(v)
 				return true
 			_ when tutorial:
@@ -114,7 +126,7 @@ func quote(v: CustomerVisit, tutorial := false) -> bool:
 					return true
 				return false
 			_:
-				await customer_says(v, BizLines.TURN_DOWN.pick_random())
+				await customer_says(v, NamedCustomers.reply(named, "too_high", BizLines.TURN_DOWN.pick_random()))
 				GameState.add_respect(QuoteJudge.respect_for_refusal(ratio))
 				return false
 	return false
@@ -134,7 +146,7 @@ func _haggle(v: CustomerVisit, counter: int) -> bool:
 	if QuoteJudge.folds_after_haggle(GameState.respect, v.mood):
 		await customer_says(v, BizLines.ACCEPT_GRUDGING[0])
 		return true
-	await customer_says(v, BizLines.TURN_DOWN.pick_random())
+	await customer_says(v, NamedCustomers.reply(v.named(), "too_high", BizLines.TURN_DOWN.pick_random()))
 	return false
 
 

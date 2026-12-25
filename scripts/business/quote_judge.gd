@@ -36,9 +36,11 @@ static func accept_limit(respect: int, mood: float, regular: bool, heat: int) ->
 
 
 ## Returns {verdict: "accept"|"haggle"|"refuse", ratio: float, counter: int (haggle only)}.
-static func judge(price: int, fair: int, respect: int, mood: float, regular: bool, heat: int) -> Dictionary:
+static func judge(price: int, fair: int, respect: int, mood: float, regular: bool, heat: int,
+		named: Dictionary = {}) -> Dictionary:
 	var ratio := float(price) / maxf(1.0, float(fair))
-	var limit := accept_limit(respect, mood, regular, heat)
+	var limit := NamedCustomers.accept_limit(named, respect, mood, regular, heat) if not named.is_empty() \
+		else accept_limit(respect, mood, regular, heat)
 	if ratio <= limit:
 		return {"verdict": "accept", "ratio": ratio, "counter": price}
 	if ratio <= limit + HAGGLE_BAND:

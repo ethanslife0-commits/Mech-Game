@@ -113,6 +113,14 @@ func wait(minutes: int) -> int:
 	return n
 
 
+## Let time pass quickly (waiting at the desk, the admin panel). Runs every minute in
+## turn, so jobs, customers and the day rollover all behave as if you'd waited.
+func skip_minutes(n: int) -> void:
+	for i in maxi(0, n):
+		_tick()
+	_acc = 0.0
+
+
 ## Go to sleep: 7 AM the next day.
 func sleep() -> void:
 	if GameState.minute >= OPEN_HOUR * 60:

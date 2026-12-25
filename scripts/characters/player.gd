@@ -22,6 +22,13 @@ func _ready() -> void:
 	agent.navigation_finished.connect(_on_navigation_finished)
 	rig.apply_appearance(GameState.player_appearance)
 	rig.step_volume_db = -9.0
+	EventBus.input_lock_changed.connect(_on_input_lock_changed)
+
+
+## Menus, shelves, talks and mini-games lock input: stand still so footsteps don't cover the voices.
+func _on_input_lock_changed(locked: bool) -> void:
+	if locked and _moving:
+		stop()
 
 
 ## Walk to a point. The point is snapped to the nearest walkable spot.

@@ -8,6 +8,8 @@ const WHAT_IT_DOES := {
 	"lights": "Lights up the garage. Nobody trusts a mechanic who works in the dark.",
 	"door": "Fixes Bay 1's roll-up door so you can open the shop for business.",
 	"tire_machine": "Mounts and balances tires in minutes instead of an hour. Place it anywhere in the garage.",
+	"floor_paint": "A fresh coat on the garage floor. Pick any color once it's done.",
+	"lot_lines": "Painted parking spaces out front, a stop bar at each bay and stalls at the back.",
 }
 
 var _armed := ""
@@ -22,6 +24,8 @@ func _init() -> void:
 func build() -> void:
 	for id in Economy.UPGRADES:
 		_upgrade_card(id)
+	if Economy.upgrade_owned("floor_paint"):
+		_floor_color_card()
 	section("Equipment", "Buy it, then place it in the garage. Shelves show off your stock.")
 	for id in Placeables.EQUIPMENT:
 		_equipment_card(id)
@@ -130,3 +134,21 @@ func _unlocked_jobs(id: String) -> String:
 		if Economy.JOBS[j].get("unlock", "") == "upgrade:" + id:
 			names.append(String(Economy.JOBS[j].name))
 	return ", ".join(names)
+
+
+## Pick the garage floor color (free once the paint is bought).
+func _floor_color_card() -> void:
+	var row := card()
+	text_block(row, "Floor color", ["Now: " + String(ShopPaint.COLORS[ShopPaint.floor_color_id()][0])])
+	for id in ShopPaint.COLORS:
+		action(row, String(ShopPaint.COLORS[id][0]), "Floor_" + String(id), UIStyle.NAVY.lightened(0.25), 120).pressed.connect(
+			_set_floor.bind(String(id)))
+
+
+func _set_floor(id: String) -> void:
+	GameState.flags["floor_color"] = id
+	GameState.save_game()
+	var paint := get_tree().get_first_node_in_group("shop_paint") as ShopPaint
+	if paint:
+		paint.refresh()
+	rebuild()

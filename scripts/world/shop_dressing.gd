@@ -62,6 +62,10 @@ var bay2_boards: WallOccluder
 func _ready() -> void:
 	actors = get_node(actors_path)
 	_floor_sprite("res://assets/props/driveway.png", Vector2(196, 893), self, false)
+	var paint := ShopPaint.new()
+	paint.name = "Paint"
+	paint.add_to_group("shop_paint")
+	add_child(paint)
 	_floor_sprite("res://assets/props/corkboard.png", Vector2(745, 398), self)
 
 	for j in JUNK:
